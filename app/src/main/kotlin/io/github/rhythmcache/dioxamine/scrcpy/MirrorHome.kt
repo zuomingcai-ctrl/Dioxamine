@@ -2,10 +2,16 @@ package io.github.rhythmcache.dioxamine.scrcpy
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,17 +25,35 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import io.github.rhythmcache.dioxamine.R
 import io.github.rhythmcache.dioxamine.adb.AdbViewModel
 import io.github.rhythmcache.dioxamine.core.ConnectionState
 import io.github.rhythmcache.dioxamine.core.DeviceConnection
 import kotlinx.serialization.encodeToString
+
+private class PhoneDragState {
+    var key by mutableStateOf<String?>(null)
+    var offsetY by mutableFloatStateOf(0f)
+    var autoScroll by mutableFloatStateOf(0f)
+
+    fun stop() {
+        key = null
+        offsetY = 0f
+        autoScroll = 0f
+    }
+}
 
 private val configSaver = Saver<ScrcpyConfig, String>(
     save = { it.toJson() },
@@ -113,8 +137,19 @@ internal fun MirrorHome(adb: AdbViewModel, player: ScrcpyViewModel, onClassic: (
                 Text(stringResource(R.string.mirror_hint), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
+            val listState = rememberLazyListState()
+            val drag = remember { PhoneDragState() }
+            val profilesState = rememberUpdatedState(profiles)
+            LaunchedEffect(drag.key) {
+                while (drag.key != null) {
+                    val amount = drag.autoScroll
+                    if (amount != 0f) drag.offsetY += listState.scrollBy(amount)
+                    kotlinx.coroutines.delay(16)
+                }
+            }
             LazyColumn(
                 Modifier.padding(padding).fillMaxSize(),
+                state = listState,
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -122,32 +157,118 @@ internal fun MirrorHome(adb: AdbViewModel, player: ScrcpyViewModel, onClassic: (
                     val device = adb.devices[profile.deviceId]
                     val connected = device?.state is ConnectionState.Connected &&
                         profile.matches(device.id, device.uniqueId)
-                    Card(onClick = { player.open(context, adb, profile) }, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                if (connected) Icons.AutoMirrored.Filled.ScreenShare else Icons.Default.PhoneAndroid,
-                                stringResource(if (connected) R.string.status_connected else R.string.status_disconnected),
-                                tint = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(profile.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(profile.deviceId, style = MaterialTheme.typography.bodySmall)
+                    val dragging = drag.key == profile.deviceId
+                    val dragOffset = if (dragging) drag.offsetY else 0f
+                    val index = profiles.indexOfFirst { it.deviceId == profile.deviceId }
+                    val blockClick = remember(profile.deviceId) { mutableStateOf(false) }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(placementSpec = if (dragging) snap() else spring())
+                            .zIndex(if (dragging) 1f else 0f)
+                            .graphicsLayer { translationY = dragOffset },
+                        elevation = CardDefaults.cardElevation(defaultElevation = if (dragging) 8.dp else 1.dp)
+                    ) {
+                        Box {
+                            Column(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .pointerInput(profile.deviceId) {
+                                        if (profilesState.value.size < 2) return@pointerInput
+                                        val edge = 72.dp.toPx()
+                                        detectDragGesturesAfterLongPress(
+                                            onDragStart = {
+                                                blockClick.value = true
+                                                drag.key = profile.deviceId
+                                                drag.offsetY = 0f
+                                                drag.autoScroll = 0f
+                                            },
+                                            onDragEnd = { drag.stop() },
+                                            onDragCancel = { drag.stop() },
+                                            onDrag = { change, amount ->
+                                                change.consume()
+                                                drag.offsetY += amount.y
+                                                val ordered = profilesState.value
+                                                val from = ordered.indexOfFirst { it.deviceId == profile.deviceId }
+                                                val itemsInfo = listState.layoutInfo.visibleItemsInfo
+                                                val current = itemsInfo.firstOrNull { it.key == profile.deviceId }
+                                                if (from < 0 || current == null) return@detectDragGesturesAfterLongPress
+                                                val center = current.offset + current.size / 2f + drag.offsetY
+                                                val neighbor = when {
+                                                    center > current.offset + current.size -> from + 1
+                                                    center < current.offset -> from - 1
+                                                    else -> -1
+                                                }
+                                                if (neighbor in ordered.indices) {
+                                                    val target = itemsInfo.firstOrNull { it.key == ordered[neighbor].deviceId }
+                                                    if (target != null) {
+                                                        val midpoint = target.offset + target.size / 2f
+                                                        val crossed = if (neighbor > from) center > midpoint else center < midpoint
+                                                        if (crossed) {
+                                                            drag.offsetY -= (target.offset - current.offset)
+                                                            save(ordered.moveItem(from, neighbor))
+                                                        }
+                                                    }
+                                                }
+                                                val top = current.offset + drag.offsetY
+                                                val bottom = top + current.size
+                                                drag.autoScroll = when {
+                                                    top < edge && listState.canScrollBackward -> -36f
+                                                    bottom > listState.layoutInfo.viewportEndOffset - edge && listState.canScrollForward -> 36f
+                                                    else -> 0f
+                                                }
+                                            }
+                                        )
+                                    }
+                                    .clickable {
+                                        if (blockClick.value) blockClick.value = false
+                                        else player.open(context, adb, profile)
+                                    }
+                                    .semantics {
+                                        val actions = buildList {
+                                            if (index > 0) add(CustomAccessibilityAction(context.getString(R.string.mirror_move_up)) {
+                                                save(profilesState.value.moveItem(index, index - 1))
+                                                true
+                                            })
+                                            if (index < profiles.lastIndex) add(CustomAccessibilityAction(context.getString(R.string.mirror_move_down)) {
+                                                save(profilesState.value.moveItem(index, index + 1))
+                                                true
+                                            })
+                                        }
+                                        if (actions.isNotEmpty()) customActions = actions
+                                    }
+                                    .padding(start = 16.dp, top = 16.dp, end = 96.dp, bottom = 16.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        if (connected) Icons.AutoMirrored.Filled.ScreenShare else Icons.Default.PhoneAndroid,
+                                        stringResource(if (connected) R.string.status_connected else R.string.status_disconnected),
+                                        tint = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(profile.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(profile.deviceId, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                                val config = profile.config
+                                val size = if (config.maxSize == 0) stringResource(R.string.res_auto) else "${config.maxSize}p"
+                                Spacer(Modifier.height(12.dp))
+                                Text(
+                                    "$size   ·   ${config.maxFps} FPS   ·   ${config.bitRateMbps} Mbps   ·   ${config.videoCodec.uppercase()}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
                             }
-                            IconButton(onClick = { editing = profile.deviceId }) {
-                                Icon(Icons.Default.Edit, stringResource(R.string.mirror_edit))
-                            }
-                            IconButton(onClick = { deleting = profile }) {
-                                Icon(Icons.Default.DeleteOutline, stringResource(R.string.btn_delete))
+                            Row(Modifier.align(Alignment.TopEnd)) {
+                                IconButton(onClick = { editing = profile.deviceId }) {
+                                    Icon(Icons.Default.Edit, stringResource(R.string.mirror_edit))
+                                }
+                                IconButton(onClick = { deleting = profile }) {
+                                    Icon(Icons.Default.DeleteOutline, stringResource(R.string.btn_delete))
+                                }
                             }
                         }
-                        val config = profile.config
-                        val size = if (config.maxSize == 0) stringResource(R.string.res_auto) else "${config.maxSize}p"
-                        Text(
-                            "$size   ·   ${config.maxFps} FPS   ·   ${config.bitRateMbps} Mbps   ·   ${config.videoCodec.uppercase()}",
-                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary
-                        )
                     }
                 }
             }

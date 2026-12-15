@@ -146,7 +146,7 @@ fun DioxamineApp(keyDir: File) {
     val activity = LocalActivity.current as? ComponentActivity
     DisposableEffect(activity, scrcpyVm, vm) {
         val host = activity ?: return@DisposableEffect onDispose {}
-        // An explicit launcher tap returns to My phones. Resuming a mirror or
+        // An explicit launcher tap returns to My devices. Resuming a mirror or
         // returning from a system picker must not change the current screen.
         val launcher = Consumer<Intent> { intent ->
             if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&

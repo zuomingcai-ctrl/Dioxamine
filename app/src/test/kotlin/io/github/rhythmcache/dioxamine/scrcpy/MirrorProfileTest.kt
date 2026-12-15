@@ -11,6 +11,15 @@ class MirrorProfileTest {
         ScrcpyConfig(maxFps = 30, audioEnabled = true, turnScreenOff = true, autoKeyboard = false)
     )
 
+    @Test fun moveItemReordersAndIgnoresInvalidIndexes() {
+        val phones = listOf("a", "b", "c")
+        assertEquals(listOf("b", "a", "c"), phones.moveItem(0, 1))
+        assertEquals(listOf("c", "a", "b"), phones.moveItem(2, 0))
+        assertEquals(phones, phones.moveItem(1, 1))
+        assertEquals(phones, phones.moveItem(-1, 0))
+        assertEquals(phones, phones.moveItem(0, 3))
+    }
+
     @Test fun profilesKeepIndependentSettingsAndOrder() {
         val profiles = listOf(first, second)
         val restored = mirrorJson.decodeFromString<List<MirrorProfile>>(mirrorJson.encodeToString(profiles))

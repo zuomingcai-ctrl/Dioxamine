@@ -2,10 +2,12 @@
 <resources>
     <string name="app_name">Dioxamine</string>
 
-    <string name="mirror_phones">我的手机</string>
+    <string name="mirror_phones">我的设备</string>
     <string name="mirror_classic">经典界面</string>
     <string name="mirror_add">添加手机</string>
     <string name="mirror_edit">编辑手机</string>
+    <string name="mirror_move_up">上移</string>
+    <string name="mirror_move_down">下移</string>
     <string name="mirror_name">备注名（选填）</string>
     <string name="mirror_save">保存</string>
     <string name="mirror_delete">从列表中移除“%1$s”？</string>
@@ -19,7 +21,7 @@
     <string name="mirror_connect_failed">连接失败，请在经典界面检查 ADB 地址和配对状态。</string>
     <string name="adb_handshake_timeout_hint">连接超时。请解锁被控手机，在弹出的「允许 USB 调试」窗口点允许，并确认两台手机在同一 Wi‑Fi。经典无线 ADB 端口一般为 5555。</string>
     <string name="mirror_wrong_device">当前连接的手机与保存的设备不符，请确认地址后再编辑列表项。</string>
-    <string name="mirror_return_home">停止镜像并返回“我的手机”？</string>
+    <string name="mirror_return_home">停止镜像并返回“我的设备”？</string>
     <string name="mirror_auto_keyboard">密码输入辅助</string>
     <string name="mirror_auto_keyboard_description">识别到密码框时自动打开本机键盘。安全键盘收起后才打开本机键盘。</string>
     <string name="mirror_auto_hide_secure_keyboard">自动收起安全键盘</string>

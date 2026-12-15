@@ -35,6 +35,14 @@ internal data class NetworkTarget(val host: String, val port: Int, val tls: Bool
     }
 }
 
+internal fun <T> List<T>.moveItem(from: Int, to: Int): List<T> {
+    if (from == to || from !in indices || to !in indices) return this
+    val updated = toMutableList()
+    val item = updated.removeAt(from)
+    updated.add(to, item)
+    return updated
+}
+
 internal fun List<MirrorProfile>.replaceProfile(oldId: String?, profile: MirrorProfile): List<MirrorProfile> {
     require(none { it.deviceId == profile.deviceId && it.deviceId != oldId })
     return if (oldId == null) this + profile else map { if (it.deviceId == oldId) profile else it }
