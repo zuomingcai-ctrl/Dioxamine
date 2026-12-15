@@ -61,6 +61,12 @@ internal class PasswordKeyboard {
     }
 }
 
+// Back before a hardware keyboard exists lets this phone hide the secure
+// keyboard for one frame and then show it again. Back is only safe once the
+// keyboard is already registered, and only while that keyboard is still up.
+internal fun shouldSendSecureBack(keyboardReady: Boolean, secureVisible: Boolean?): Boolean =
+    keyboardReady && secureVisible == true
+
 // Send Back at most once while a secure keyboard is covering the mirror.
 // An unconfirmed read may retry, but must not send Back. If the keyboard
 // stays up, the manual button is the fallback.

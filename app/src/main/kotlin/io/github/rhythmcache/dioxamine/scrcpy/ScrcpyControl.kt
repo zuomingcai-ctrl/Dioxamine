@@ -435,6 +435,8 @@ class ScrcpyControl(
         buf.put(nameBytes)
         sendGuaranteed(buf.array())
     }
+    fun hasUhidDevices(): Boolean = uhidDevicesRegistered
+
     fun ensureUhidDevices() {
         if (uhidDevicesRegistered) return
         synchronized(uhidInitLock) {

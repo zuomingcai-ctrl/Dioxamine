@@ -88,9 +88,8 @@ internal fun BoxScope.MirrorVideoHealth(
                         // Never act on a stale poll: Back could leave the current page.
                         when (session.currentEditorStatus(secureOnly = true).secureVisible) {
                             true -> {
-                                session.sendNavBack()
-                                onRemoteKeyboardHideSent()
-                                showHint = false
+                                val cleared = session.hideSecureKeyboardOpeningLocalFirst(onRemoteKeyboardHideSent)
+                                showHint = if (cleared) false else dismiss.declined()
                             }
                             null -> showHint = dismiss.declined()
                             false -> showHint = false
@@ -137,10 +136,11 @@ internal fun BoxScope.MirrorVideoHealth(
                 Row {
                     TextButton(onClick = { dismissed = true }) { Text(stringResource(R.string.btn_dismiss)) }
                     if (secureKeyboardVisible) {
-                        HideRemoteKeyboardButton(session) {
-                            dismissed = true
-                            onRemoteKeyboardHideSent()
-                        }
+                        HideRemoteKeyboardButton(
+                            session,
+                            onOpenLocal = onRemoteKeyboardHideSent,
+                            onCleared = { dismissed = true }
+                        )
                     } else {
                         Button(onClick = { session.sendResetVideo() }) { Text(stringResource(R.string.mirror_refresh_video)) }
                     }
@@ -151,7 +151,11 @@ internal fun BoxScope.MirrorVideoHealth(
 }
 
 @Composable
-private fun HideRemoteKeyboardButton(session: ScrcpySession, onSent: () -> Unit) {
+private fun HideRemoteKeyboardButton(
+    session: ScrcpySession,
+    onOpenLocal: () -> Unit,
+    onCleared: () -> Unit
+) {
     // Leaving this prompt (including when the picture returns) cancels the check.
     val scope = rememberCoroutineScope()
     var checking by remember { mutableStateOf(false) }
@@ -162,9 +166,10 @@ private fun HideRemoteKeyboardButton(session: ScrcpySession, onSent: () -> Unit)
                 checking = true
                 scope.launch {
                     // Never act on a stale poll: Back could leave the current page.
-                    if (session.currentEditorStatus(secureOnly = true).secureVisible == true) {
-                        session.sendNavBack()
-                        onSent()
+                    if (session.currentEditorStatus(secureOnly = true).secureVisible == true &&
+                        session.hideSecureKeyboardOpeningLocalFirst(onOpenLocal)
+                    ) {
+                        onCleared()
                     } else {
                         checking = false
                     }

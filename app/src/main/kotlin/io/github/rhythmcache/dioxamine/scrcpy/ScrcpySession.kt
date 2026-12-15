@@ -78,6 +78,7 @@ class ScrcpySession(
             """dumpsys input_method_secure 2>/dev/null | sed -n '/StartInputHistory/q;/mInputShown=true/{s/.*/shown/p;q;};/mInputShown=false/{s/.*/hidden/p;q;}'"""
         private const val EDITOR_QUERY =
             """dumpsys input_method 2>/dev/null | sed -n '/StartInputHistory/q;/mCurAttribute=null/{s/.*/0/p;q;};/mCurEditorInfo=null/{s/.*/0/p;q;};/inputType=0x/{s/.*inputType=0x\([0-9a-fA-F]*\).*/\1/p;q;}'"""
+        private const val INPUT_NODES_QUERY = "ls /sys/class/input"
     }
 
     private val cleanedUp = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -483,6 +484,57 @@ class ScrcpySession(
     fun ensureUhidDevices() {
         if (config.videoSource == "camera") return
         control?.ensureUhidDevices()
+    }
+
+    // Register the keyboard before Back. On this phone, Back alone hides the
+    // secure keyboard, and creating the keyboard afterwards brings it back.
+    internal suspend fun hideSecureKeyboardOpeningLocalFirst(openLocal: () -> Unit): Boolean {
+        val alreadyRegistered = control?.hasUhidDevices() == true
+        val before = if (alreadyRegistered) null else inputEventNodes()
+        ensureUhidDevices()
+        withContext(Dispatchers.Main.immediate) { openLocal() }
+        val keyboardReady = alreadyRegistered || awaitNewInputNode(before)
+        if (!keyboardReady) return false
+        val secure = currentEditorStatus(secureOnly = true).secureVisible
+        if (secure == false) return true
+        if (!shouldSendSecureBack(keyboardReady = true, secureVisible = secure)) return false
+        sendNavBack()
+        return true
+    }
+
+    private suspend fun awaitNewInputNode(before: Set<String>?): Boolean {
+        if (before == null) {
+            delay(600)
+            return true
+        }
+        repeat(6) { index ->
+            val now = inputEventNodes()
+            if (now != null && now.size >= before.size + 2) return true
+            if (index < 5) delay(80)
+        }
+        // The create packets are already queued. Back once the wait is over
+        // even if the node list could not be read.
+        delay(400)
+        return true
+    }
+
+    private suspend fun inputEventNodes(): Set<String>? = withContext(Dispatchers.IO) {
+        if (control == null || stoppedByUser) return@withContext null
+        try {
+            withTimeoutOrNull(1500) {
+                client.open("shell:$INPUT_NODES_QUERY").use { stream ->
+                    stream.readToEnd().toString(Charsets.US_ASCII)
+                        .split(Regex("\\s+"))
+                        .map { it.trim() }
+                        .filter { it.startsWith("event") }
+                        .toSet()
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     }
 
     fun sendMouseMove(dx: Int, dy: Int, buttons: Int? = null) {

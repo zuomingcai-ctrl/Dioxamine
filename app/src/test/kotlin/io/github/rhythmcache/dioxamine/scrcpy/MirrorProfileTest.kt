@@ -123,6 +123,15 @@ class MirrorProfileTest {
         assertFalse(keyboard.update(EditorStatus.parse("hidden\n0"), manual = false, automatic = false))
     }
 
+    @Test fun secureBackWaitsUntilTheHardwareKeyboardExists() {
+        assertFalse(shouldSendSecureBack(keyboardReady = false, secureVisible = true))
+        assertFalse(shouldSendSecureBack(keyboardReady = false, secureVisible = false))
+        assertFalse(shouldSendSecureBack(keyboardReady = false, secureVisible = null))
+        assertFalse(shouldSendSecureBack(keyboardReady = true, secureVisible = false))
+        assertFalse(shouldSendSecureBack(keyboardReady = true, secureVisible = null))
+        assertTrue(shouldSendSecureBack(keyboardReady = true, secureVisible = true))
+    }
+
     @Test fun secureKeyboardDismissesOnceThenOffersAFallback() {
         val dismiss = SecureKeyboardDismiss()
         assertEquals(SecureKeyboardDismiss.Action.NONE, dismiss.observe(false))
