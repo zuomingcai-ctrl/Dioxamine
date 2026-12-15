@@ -14,6 +14,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.rhythmcache.adb.*
 import io.github.rhythmcache.adb.io.RandomAccessSource
+import io.github.rhythmcache.dioxamine.R
 import io.github.rhythmcache.dioxamine.core.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -23,6 +24,7 @@ import kotlinx.coroutines.Job
 import io.github.rhythmcache.dioxamine.adb.discovery.LocalAdbDetector
 import io.github.rhythmcache.dioxamine.adb.discovery.LocalAdbTarget
 import io.github.rhythmcache.dioxamine.scrcpy.ScrcpyDiscoveryCache
+import io.github.rhythmcache.dioxamine.scrcpy.NetworkTarget
 import java.io.File
 
 class AdbViewModel(
@@ -101,7 +103,9 @@ class AdbViewModel(
                     if (conn.state is ConnectionState.Connected && conn.client != null) {
                         if (conn.client.isClosed) {
                             AppLogger.w("ADB_VM", "AdbViewModel: Connection $id died (transport=${conn.transport})")
-                            handleDeadConnection(id, conn)
+                            withContext(Dispatchers.Main) {
+                                if (devices[id] === conn) handleDeadConnection(id, conn)
+                            }
                         }
                     }
                 }
@@ -199,114 +203,49 @@ class AdbViewModel(
     }
 
     private fun handleDeadConnection(id: String, conn: DeviceConnection) {
-    // close the dead client cleanly
-    runCatching { conn.client?.close() }
+        viewModelScope.launch(Dispatchers.IO) { runCatching { conn.client?.close() } }
+        devices[id] = conn.copy(client = null, state = ConnectionState.Error("Connection lost. Please reconnect."))
+        if (conn.transport == DeviceTransport.TCP) reconnectDevice(id)
+    }
 
-    when (conn.transport) {
-        DeviceTransport.TCP -> {
-            // Auto-reconnect TCP/TLS devices in background
-            val isTls = id.startsWith("tls:")
-            val stripped = if (isTls) id.removePrefix("tls:") else id
-            val parts = stripped.split(":")
-            val host = parts.getOrNull(0) ?: return
-            val portInt = parts.getOrNull(1)?.toIntOrNull() ?: 5555
-
-            devices[id] = conn.copy(client = null, state = ConnectionState.Connecting)
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    val keyProvider = keyManager.createKeyProvider()
-                    val newClient = if (isTls) {
-                        AdbClient.connectTls(host = host, port = portInt, keyProvider = keyProvider, handshakeTimeoutMs = 15000)
-                    } else {
-                        AdbClient.connect(host = host, port = portInt, keyProvider = keyProvider, handshakeTimeoutMs = 15000)
-                    }
-                    val details = fetchDeviceDetails(newClient)
-                    devices[id] = conn.copy(
-                        client = newClient,
-                        state = ConnectionState.Connected(newClient),
-                        supportsShellV2 = details.supportsShellV2,
-                        androidVersion = details.androidVersion,
-                        apiLevel = details.apiLevel,
-                        model = details.model ?: conn.label,
-                        mode = newClient.deviceMode,
-                        isRoot = details.isRoot
-                    )
-                    AppLogger.i("ADB_VM", "AdbViewModel: Auto-reconnected $id successfully")
-                } catch (e: Exception) {
-                    devices[id] = conn.copy(client = null, state = ConnectionState.Error("Connection lost: ${e.message}"))
-                }
-            }
+    internal fun reconnectDevice(id: String) {
+        val current = devices[id]
+        if (current?.state is ConnectionState.Connecting || current?.client?.isClosed == false) return
+        if (current?.state is ConnectionState.Connected) {
+            devices[id] = current.copy(client = null, state = ConnectionState.Disconnected)
         }
-        DeviceTransport.USB -> {
-            devices[id] = conn.copy(client = null, state = ConnectionState.Error("USB connection lost. Please reconnect."))
+        if (id.startsWith("usb:")) {
+            val manager = context?.getSystemService(UsbManager::class.java) ?: return
+            val device = manager.deviceList.values.firstOrNull {
+                manager.hasPermission(it) && "usb:${runCatching { it.serialNumber }.getOrNull() ?: it.deviceName}" == id
+            } ?: return
+            connectUsb(manager, device)
+        } else {
+            val target = NetworkTarget.parse(id) ?: return
+            if (target.tls) connectTls(target.host, target.port) else connectTcpDirect(target.host, target.port)
         }
     }
-}
 
     fun connectTcp() {
         val host = newIp.trim()
         val portInt = newPort.trim().toIntOrNull()
         if (host.isEmpty() || portInt == null) return
-        val id = "$host:$portInt"
-        if (devices.containsKey(id) && devices[id]?.state is ConnectionState.Connected) return
-
-        devices[id] = DeviceConnection(id, id, DeviceTransport.TCP, null, ConnectionState.Connecting)
-        viewModelScope.launch {
-            try {
-                val keyProvider = keyManager.createKeyProvider()
-                val identity = keyManager.getPairingIdentity()
-                val client = withContext(Dispatchers.IO) {
-                    runCatching {
-                        AdbClient.connectTls(host = host, port = portInt, keyProvider = keyProvider, identity = identity, handshakeTimeoutMs = 15000)
-                    }.getOrElse {
-                        AdbClient.connectTcp(host = host, port = portInt, keyProvider = keyProvider, handshakeTimeoutMs = 15000)
-                    }
-                }
-
-                val details = withContext(Dispatchers.IO) { fetchDeviceDetails(client) }
-                val displayLabel = details.model ?: id
-
-                devices[id] = DeviceConnection(
-                    id = id,
-                    label = displayLabel,
-                    transport = DeviceTransport.TCP,
-                    client = client,
-                    state = ConnectionState.Connected(client),
-                    supportsShellV2 = details.supportsShellV2,
-                    androidVersion = details.androidVersion,
-                    apiLevel = details.apiLevel,
-                    model = details.model,
-                    mode = client.deviceMode,
-                    isRoot = details.isRoot,
-                    uniqueId = details.uniqueId ?: id
-                )
-                if (activeDeviceId == null) activeDeviceId = id
-            } catch (e: Exception) {
-                devices[id] = DeviceConnection(id, id, DeviceTransport.TCP, null, ConnectionState.Error(e.message ?: "Connection failed"))
-            }
-        }
+        connectTcpDirect(host, portInt)
     }
 
     fun connectTcpDirect(host: String, port: Int) {
         if (host.isEmpty()) return
         val id = "$host:$port"
         if (devices.containsKey(id) && devices[id]?.state is ConnectionState.Connected) return
+        if (devices[id]?.state is ConnectionState.Connecting) return
 
         devices[id] = DeviceConnection(id, id, DeviceTransport.TCP, null, ConnectionState.Connecting)
         viewModelScope.launch {
             try {
-                val keyProvider = keyManager.createKeyProvider()
-                val identity = keyManager.getPairingIdentity()
-                val client = withContext(Dispatchers.IO) {
-                    runCatching {
-                        AdbClient.connectTls(host = host, port = port, keyProvider = keyProvider, identity = identity, handshakeTimeoutMs = 15000)
-                    }.getOrElse {
-                        AdbClient.connectTcp(host = host, port = port, keyProvider = keyProvider, handshakeTimeoutMs = 15000)
-                    }
-                }
-
+                val client = withContext(Dispatchers.IO) { openPlainOrTlsClient(host, port) }
                 val details = withContext(Dispatchers.IO) { fetchDeviceDetails(client) }
-                val displayLabel = details.model ?: if (host == "127.0.0.1") "This Device ($id)" else id
+                val displayLabel = details.model
+                    ?: if (host == "127.0.0.1") "This Device ($id)" else id
 
                 devices[id] = DeviceConnection(
                     id = id,
@@ -324,8 +263,51 @@ class AdbViewModel(
                 )
                 if (activeDeviceId == null) activeDeviceId = id
             } catch (e: Exception) {
-                devices[id] = DeviceConnection(id, id, DeviceTransport.TCP, null, ConnectionState.Error(e.message ?: "Connection failed"))
+                devices[id] = DeviceConnection(
+                    id, id, DeviceTransport.TCP, null,
+                    ConnectionState.Error(friendlyConnectError(e))
+                )
             }
+        }
+    }
+
+    // Android 10 / adb tcpip 5555 is plain TCP. Android 11+ wireless debugging is TLS.
+    // Prefer TCP so classic endpoints are not blocked behind a TLS probe.
+    private suspend fun openPlainOrTlsClient(host: String, port: Int): AdbClient {
+        val keyProvider = keyManager.createKeyProvider()
+        val identity = keyManager.getPairingIdentity()
+        return try {
+            AdbClient.connectTcp(
+                host = host,
+                port = port,
+                keyProvider = keyProvider,
+                handshakeTimeoutMs = 30_000,
+            )
+        } catch (tcpError: Exception) {
+            try {
+                AdbClient.connectTls(
+                    host = host,
+                    port = port,
+                    keyProvider = keyProvider,
+                    identity = identity,
+                    handshakeTimeoutMs = 20_000,
+                )
+            } catch (_: Exception) {
+                throw tcpError
+            }
+        }
+    }
+
+    private fun friendlyConnectError(error: Exception): String {
+        val raw = error.message.orEmpty()
+        val authTimeout = error is AdbException.Timeout ||
+            raw.contains("handshake", ignoreCase = true) ||
+            raw.contains("timed out", ignoreCase = true)
+        return if (authTimeout) {
+            context?.getString(R.string.adb_handshake_timeout_hint)
+                ?: "Unlock the phone and tap Allow on the USB debugging prompt, then try again."
+        } else {
+            raw.ifBlank { "Connection failed" }
         }
     }
 
@@ -334,7 +316,7 @@ class AdbViewModel(
         val serial = runCatching { device.serialNumber }.getOrNull() ?: device.deviceName
         val defaultLabel = (runCatching { device.productName }.getOrNull() ?: device.deviceName).ifBlank { serial }
         val id = "usb:$serial"
-        if (devices.containsKey(id) && devices[id]?.state is ConnectionState.Connected) return
+        if (devices[id]?.state is ConnectionState.Connected || devices[id]?.state is ConnectionState.Connecting) return
 
         devices[id] = DeviceConnection(id, defaultLabel, DeviceTransport.USB, null, ConnectionState.Connecting)
         viewModelScope.launch {

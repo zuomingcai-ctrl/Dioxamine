@@ -57,9 +57,11 @@ class ScrcpySession(
     private var audioStream: AdbStream? = null
     private var controlStream: AdbStream? = null
 
-    private var videoDecoder: ScrcpyDecoder? = null
+    private val surfaceLock = Any()
+    private var currentSurface: android.view.Surface? = null
+    @Volatile private var videoDecoder: ScrcpyDecoder? = null
     private var audioDecoder: ScrcpyAudioDecoder? = null
-    private var control: ScrcpyControl? = null
+    @Volatile private var control: ScrcpyControl? = null
     private var recorder: ScrcpyRecorder? = null
 
     private var videoWidth = 0
@@ -70,6 +72,12 @@ class ScrcpySession(
     companion object {
         private const val TAG_CLIENT = "SCRCPY_CLIENT"
         private const val TAG_SERVER = "SCRCPY_SERVER"
+
+        // Filter on the phone. Never transfer editor text or inspect past inputs.
+        private const val SECURE_IME_QUERY =
+            """dumpsys input_method_secure 2>/dev/null | sed -n '/StartInputHistory/q;/mInputShown=true/{s/.*/shown/p;q;};/mInputShown=false/{s/.*/hidden/p;q;}'"""
+        private const val EDITOR_QUERY =
+            """dumpsys input_method 2>/dev/null | sed -n '/StartInputHistory/q;/mCurAttribute=null/{s/.*/0/p;q;};/mCurEditorInfo=null/{s/.*/0/p;q;};/inputType=0x/{s/.*inputType=0x\([0-9a-fA-F]*\).*/\1/p;q;}'"""
     }
 
     private val cleanedUp = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -89,6 +97,30 @@ class ScrcpySession(
         }
     }
 
+    internal fun uses(candidate: AdbClient?): Boolean = client === candidate && !client.isClosed
+
+    // A new SurfaceView does not imply a new scrcpy server.
+    fun startOrAttach(holder: SurfaceHolder) {
+        if (stoppedByUser) return
+        if (sessionJob == null) start(holder) else attachSurface(holder.surface)
+    }
+
+    internal suspend fun currentEditorStatus(secureOnly: Boolean = false): EditorStatus = withContext(Dispatchers.IO) {
+        if (control == null || stoppedByUser) return@withContext EditorStatus()
+        val command = if (secureOnly) SECURE_IME_QUERY else "$SECURE_IME_QUERY; $EDITOR_QUERY"
+        try {
+            withTimeoutOrNull(if (secureOnly) 800L else 2000L) {
+                client.open("shell:$command").use { stream ->
+                    EditorStatus.parse(stream.readToEnd().toString(Charsets.US_ASCII))
+                }
+            } ?: EditorStatus()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            EditorStatus()
+        }
+    }
+
     fun start(holder: SurfaceHolder? = null) {
         if (sessionJob?.isActive == true) {
             AppLogger.w(TAG_CLIENT, "start() called while a session is already active - ignoring")
@@ -96,6 +128,7 @@ class ScrcpySession(
         }
 
         stoppedByUser = false
+        synchronized(surfaceLock) { currentSurface = holder?.surface }
         socketsConnected = false
         errorReported = false
 
@@ -213,6 +246,7 @@ class ScrcpySession(
                         }
                     )
 
+                    if (config.showKeyboard || config.showTouchpad) ensureUhidDevices()
                     if (clipboardSyncEnabled) {
                         setupHostClipboardSync()
                     }
@@ -251,7 +285,12 @@ class ScrcpySession(
                         },
                         isStoppedByUser = { stoppedByUser }
                     )
-                    videoDecoder = decoder
+                    synchronized(surfaceLock) {
+                        val latest = currentSurface
+                        if (latest == null || !latest.isValid) decoder.detachSurface()
+                        else if (latest !== surface) decoder.attachSurface(latest)
+                        videoDecoder = decoder
+                    }
 
                     val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
                     if (prefs.getBoolean("scrcpy_auto_record", false)) {
@@ -308,11 +347,15 @@ class ScrcpySession(
     }
 
     fun attachSurface(surface: android.view.Surface) {
-        videoDecoder?.attachSurface(surface)
+        synchronized(surfaceLock) {
+            currentSurface = surface
+            videoDecoder?.attachSurface(surface)
+        }
         sendResetVideo()
     }
 
-    fun detachSurface() {
+    fun detachSurface() = synchronized(surfaceLock) {
+        currentSurface = null
         videoDecoder?.detachSurface()
     }
 

@@ -2,6 +2,34 @@
 <resources>
     <string name="app_name">Dioxamine</string>
 
+    <string name="mirror_phones">My phones</string>
+    <string name="mirror_classic">Classic view</string>
+    <string name="mirror_add">Add phone</string>
+    <string name="mirror_edit">Edit phone</string>
+    <string name="mirror_name">Nickname (optional)</string>
+    <string name="mirror_save">Save</string>
+    <string name="mirror_delete">Remove %1$s from My phones?</string>
+    <string name="mirror_empty">Mirror a phone in one tap</string>
+    <string name="mirror_hint">Add a phone and choose its mirroring settings. Tap a saved phone to start in full screen.</string>
+    <string name="mirror_target_hint">Pick a connected phone or enter its ADB address. For wireless pairing, use Classic view first.</string>
+    <string name="mirror_duplicate">This phone is already in the list.</string>
+    <string name="mirror_invalid_address">Check the address and enter a port from 1 to 65535.</string>
+    <string name="mirror_requires_video">Enable video for full-screen mirroring.</string>
+    <string name="mirror_usb_missing">Connect this phone over USB and grant USB access.</string>
+    <string name="mirror_connect_failed">Could not connect. Check the ADB address and pairing in Classic view.</string>
+    <string name="adb_handshake_timeout_hint">Connection timed out. Unlock the phone, tap Allow on the USB debugging prompt, keep both devices on the same Wi‑Fi, then try again. Use port 5555 for classic wireless ADB.</string>
+    <string name="mirror_wrong_device">The connected phone does not match the saved phone. Check the address before editing the entry.</string>
+    <string name="mirror_return_home">Stop mirroring and return to My phones?</string>
+    <string name="mirror_auto_keyboard">Password input assistance</string>
+    <string name="mirror_auto_keyboard_description">Open the local keyboard for password fields. For a secure keyboard, open it after that keyboard is dismissed.</string>
+    <string name="mirror_auto_hide_secure_keyboard">Dismiss secure keyboard automatically</string>
+    <string name="mirror_auto_hide_secure_keyboard_description">Send Back once when a secure keyboard covers the picture. Turn this off to hide it manually.</string>
+    <string name="mirror_secure_keyboard_hint">Tap Hide keyboard to send Back once to the remote phone and open the local keyboard.</string>
+    <string name="mirror_secure_keyboard_retry_hint">If it is still open, tap Hide keyboard to send Back once more and open the local keyboard.</string>
+    <string name="mirror_hide_remote_keyboard">Hide keyboard</string>
+    <string name="mirror_blank_hint">No picture yet. If the phone is showing a protected screen, finish there. Mirroring will resume when the picture returns.</string>
+    <string name="mirror_refresh_video">Refresh video</string>
+
     <!-- Navigation Tabs -->
     <string name="tab_adb">ADB</string>
     <string name="tab_scrcpy">scrcpy</string>

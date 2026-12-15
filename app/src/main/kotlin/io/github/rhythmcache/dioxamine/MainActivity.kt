@@ -1,11 +1,13 @@
 package io.github.rhythmcache.dioxamine
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -24,7 +26,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.util.Consumer
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.rhythmcache.dioxamine.adb.*
 import io.github.rhythmcache.dioxamine.core.*
@@ -32,6 +37,7 @@ import io.github.rhythmcache.dioxamine.fastboot.FastbootScreen
 import io.github.rhythmcache.dioxamine.fastboot.FastbootViewModel
 import io.github.rhythmcache.dioxamine.fastboot.ListenForFastbootDevices
 import io.github.rhythmcache.dioxamine.scrcpy.ScrcpyScreen
+import io.github.rhythmcache.dioxamine.scrcpy.MirrorHome
 import io.github.rhythmcache.dioxamine.scrcpy.ScrcpyViewModel
 import io.github.rhythmcache.dioxamine.settings.SettingsScreen
 import io.github.rhythmcache.dioxamine.plugin.PluginsScreen
@@ -136,6 +142,33 @@ fun DioxamineApp(keyDir: File) {
     })
     val fastbootVm: FastbootViewModel = viewModel()
     val scrcpyVm: ScrcpyViewModel = viewModel()
+    var classic by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalActivity.current as? ComponentActivity
+    DisposableEffect(activity, scrcpyVm, vm) {
+        val host = activity ?: return@DisposableEffect onDispose {}
+        // An explicit launcher tap returns to My phones. Resuming a mirror or
+        // returning from a system picker must not change the current screen.
+        val launcher = Consumer<Intent> { intent ->
+            if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&
+                !scrcpyVm.isMirroring
+            ) {
+                classic = false
+            }
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> scrcpyVm.onForeground(context, vm)
+                Lifecycle.Event.ON_PAUSE -> scrcpyVm.onBackground()
+                else -> Unit
+            }
+        }
+        host.addOnNewIntentListener(launcher)
+        host.lifecycle.addObserver(observer)
+        onDispose {
+            host.removeOnNewIntentListener(launcher)
+            host.lifecycle.removeObserver(observer)
+        }
+    }
 
     val coroutineScope = rememberCoroutineScope()
     val pluginRepo = remember { io.github.rhythmcache.dioxamine.plugin.PluginRepository(context.applicationContext, coroutineScope) }
@@ -158,11 +191,10 @@ fun DioxamineApp(keyDir: File) {
         DioxForegroundService.updateDeviceCounts(context, adbConnectedCount, fastbootConnectedCount)
     }
 
-    var isScrcpyFullScreen by remember { mutableStateOf(false) }
-    var isPluginActive by remember { mutableStateOf(false) }
+    var classicFullScreen by rememberSaveable { mutableStateOf(false) }
+    val isScrcpyFullScreen = scrcpyVm.isMirroring && (!classic || classicFullScreen)
 
-    DisposableEffect(isScrcpyFullScreen) {
-        val activity = context as? ComponentActivity
+    DisposableEffect(activity, isScrcpyFullScreen, scrcpyVm.foreground) {
         val window = activity?.window
         if (window != null) {
             val controller = WindowCompat.getInsetsController(window, window.decorView)
@@ -174,15 +206,21 @@ fun DioxamineApp(keyDir: File) {
             }
         }
         onDispose {
-            val activityOnDispose = context as? ComponentActivity
-            val windowOnDispose = activityOnDispose?.window
-            if (windowOnDispose != null) {
-                WindowCompat.getInsetsController(windowOnDispose, windowOnDispose.decorView)
-                .show(WindowInsetsCompat.Type.systemBars())
+            if (window != null) {
+                WindowCompat.getInsetsController(window, window.decorView).show(WindowInsetsCompat.Type.systemBars())
             }
         }
     }
 
+    if (!classic) {
+        MirrorHome(vm, scrcpyVm, onClassic = {
+            selectedTab = Tab.ADB
+            classic = true
+        })
+        return
+    }
+
+    var isPluginActive by remember { mutableStateOf(false) }
     val imeInsets = WindowInsets.ime
     val density = LocalDensity.current
     val isImeVisible by remember(imeInsets, density) {
@@ -191,14 +229,29 @@ fun DioxamineApp(keyDir: File) {
     val isFullScreen = isScrcpyFullScreen || isPluginActive
     val hideBottomBar = isFullScreen || isImeVisible
 
-    // Navigate back to ADB home tab before exiting app
-    BackHandler(enabled = selectedTab != Tab.ADB && !hideBottomBar) {
-        selectedTab = Tab.ADB
+    var confirmStop by remember { mutableStateOf(false) }
+    BackHandler(enabled = !hideBottomBar) {
+        when {
+            selectedTab != Tab.ADB -> selectedTab = Tab.ADB
+            scrcpyVm.isMirroring -> confirmStop = true
+            else -> classic = false
+        }
     }
-
-    // Exit Scrcpy fullscreen on back gesture
-    BackHandler(enabled = isScrcpyFullScreen) {
-        isScrcpyFullScreen = false
+    if (confirmStop) {
+        AlertDialog(
+            onDismissRequest = { confirmStop = false },
+            title = { Text(stringResource(R.string.mirror_return_home)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    scrcpyVm.stopMirroring()
+                    confirmStop = false
+                    classic = false
+                }) { Text(stringResource(R.string.scrcpy_stop_mirroring)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmStop = false }) { Text(stringResource(R.string.btn_cancel)) }
+            }
+        )
     }
 
     Scaffold(
@@ -242,7 +295,7 @@ fun DioxamineApp(keyDir: File) {
         ) {
             when (selectedTab) {
                 Tab.ADB -> AdbScreen(vm)
-                Tab.SCRCPY -> ScrcpyScreen(vm, scrcpyVm = scrcpyVm, onFullScreenChange = { isScrcpyFullScreen = it })
+                Tab.SCRCPY -> ScrcpyScreen(vm, scrcpyVm = scrcpyVm, onFullScreenChange = { classicFullScreen = it })
                 Tab.FASTBOOT -> FastbootScreen(fastbootVm)
                 Tab.PLUGINS -> PluginsScreen(
                     vm = vm,

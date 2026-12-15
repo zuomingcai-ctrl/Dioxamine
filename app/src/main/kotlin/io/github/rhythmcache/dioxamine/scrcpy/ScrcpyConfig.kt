@@ -1,7 +1,9 @@
 package io.github.rhythmcache.dioxamine.scrcpy
 
+import kotlinx.serialization.Serializable
 import org.json.JSONObject
 
+@Serializable
 data class ScrcpyConfig(
     val videoEnabled: Boolean = true,  // Stream screen/camera video
     val maxSize: Int = 1080,         // 0 = Original, 1080, 720, 480
@@ -18,6 +20,8 @@ data class ScrcpyConfig(
     val showFloatingNav: Boolean = false,
     val showTouchpad: Boolean = false,
     val showKeyboard: Boolean = false,
+    val autoKeyboard: Boolean = true,
+    val autoHideSecureKeyboard: Boolean = true,
 
     // --- Video source: display (default), camera, or virtual ---
     val videoSource: String = "display", // "display", "camera", or "virtual"
@@ -169,6 +173,8 @@ data class ScrcpyConfig(
         json.put("showFloatingNav", showFloatingNav)
         json.put("showTouchpad", showTouchpad)
         json.put("showKeyboard", showKeyboard)
+        json.put("autoKeyboard", autoKeyboard)
+        json.put("autoHideSecureKeyboard", autoHideSecureKeyboard)
         json.put("videoSource", videoSource)
         cameraId?.let { json.put("cameraId", it) }
         cameraFacing?.let { json.put("cameraFacing", it) }
@@ -206,6 +212,8 @@ data class ScrcpyConfig(
                     showFloatingNav = json.optBoolean("showFloatingNav", false),
                     showTouchpad = json.optBoolean("showTouchpad", false),
                     showKeyboard = json.optBoolean("showKeyboard", false),
+                    autoKeyboard = json.optBoolean("autoKeyboard", true),
+                    autoHideSecureKeyboard = json.optBoolean("autoHideSecureKeyboard", true),
                     videoSource = json.optString("videoSource", "display"),
                     cameraId = json.optString("cameraId").takeIf { it.isNotEmpty() && it != "null" },
                     cameraFacing = json.optString("cameraFacing").takeIf { it.isNotEmpty() && it != "null" },

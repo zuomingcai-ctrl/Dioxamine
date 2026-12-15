@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import io.github.rhythmcache.dioxamine.adb.builtin.touchpad.HidKeyCodes
 import io.github.rhythmcache.dioxamine.adb.builtin.touchpad.VirtualKeyboardHelper
 import io.github.rhythmcache.dioxamine.core.AppLogger
+import io.github.rhythmcache.dioxamine.core.DeviceConnection
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -94,18 +95,17 @@ private enum class AddCustomDialogType { MAX_SIZE, FPS, BITRATE, AUDIO_BITRATE, 
 private enum class ControlSide { LEFT, TOP, RIGHT, BOTTOM }
 private enum class DiscoveryState { IDLE, LOADING, SUCCESS, EMPTY, TIMED_OUT, FAILED }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScrcpyScreen(
-    vm: AdbViewModel,
-    scrcpyVm: ScrcpyViewModel = viewModel(),
-    onFullScreenChange: (Boolean) -> Unit = {}
+internal fun ScrcpyOptions(
+    activeConn: DeviceConnection?,
+    config: ScrcpyConfig,
+    isMirroring: Boolean = false,
+    onConfigChange: (ScrcpyConfig) -> Unit,
+    onDisplayChange: (ScrcpyConfig) -> Unit = onConfigChange
 ) {
     val context = LocalContext.current
-    val activeId = vm.activeDeviceId
-    val activeConn = activeId?.let { vm.devices[it] }
-    val client = vm.activeClient()
-    val isDeviceConnected = activeConn != null && client != null
+    val activeId = activeConn?.id
+    val client = activeConn?.client
 
     val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
     val allowCustomValues = remember(prefs) { prefs.getBoolean("scrcpy_allow_custom_values", false) }
@@ -142,64 +142,8 @@ fun ScrcpyScreen(
     }
 
     var activeAddDialog by remember { mutableStateOf<AddCustomDialogType?>(null) }
-    var dialogInputValue by remember { mutableStateOf("") }
-    var dialogErrorMsg by remember { mutableStateOf<String?>(null) }
-
-    val deviceKey = activeConn?.uniqueId ?: activeConn?.id
-    var config by remember(deviceKey) {
-        mutableStateOf(scrcpyVm.activeSession?.config ?: ScrcpyConfig())
-    }
-    var rememberSettings by remember(deviceKey) {
-        mutableStateOf(ScrcpyConfigStore.isRememberEnabled(context, deviceKey))
-    }
-
-    LaunchedEffect(deviceKey) {
-        if (deviceKey != null) {
-            val savedConfig = ScrcpyConfigStore.load(context, deviceKey)
-            if (savedConfig != null) {
-                if (!scrcpyVm.isMirroring) {
-                    config = savedConfig
-                    scrcpyVm.showFloatingNav = savedConfig.showFloatingNav
-                    scrcpyVm.showTouchpadOverlay = savedConfig.showTouchpad
-                    scrcpyVm.showKeyboard = savedConfig.showKeyboard
-                }
-            } else if (!scrcpyVm.isMirroring) {
-                config = ScrcpyConfig()
-                scrcpyVm.showFloatingNav = false
-                scrcpyVm.showTouchpadOverlay = false
-                scrcpyVm.showKeyboard = false
-            }
-            rememberSettings = ScrcpyConfigStore.isRememberEnabled(context, deviceKey)
-        }
-    }
-
-    val isMirroring = scrcpyVm.isMirroring
-    val isRecording = scrcpyVm.isRecording
-    var isFullScreen by remember { mutableStateOf(false) }
-
-    BackHandler(enabled = isFullScreen) {
-        isFullScreen = false
-    }
-    var selectedTab by remember(isDeviceConnected) {
-        mutableStateOf(if (isDeviceConnected) ScrcpyTab.CONFIGURATOR else ScrcpyTab.RECORDINGS)
-    }
-
-    val canRecord = (config.videoEnabled || config.audioEnabled) &&
-            (!config.videoEnabled || config.videoCodec in listOf("h264", "h265")) &&
-            (!config.audioEnabled || config.audioCodec == "aac")
-
-    LaunchedEffect(isDeviceConnected) {
-        if (!isDeviceConnected) {
-            selectedTab = ScrcpyTab.RECORDINGS
-        }
-    }
-
-    LaunchedEffect(isFullScreen) {
-        onFullScreenChange(isFullScreen)
-    }
-
-    LaunchedEffect(allowCustomValues) {
-        if (!allowCustomValues) {
+    LaunchedEffect(allowCustomValues, activeId) {
+        if (!allowCustomValues && !isMirroring) {
             val defaultMaxSizes = listOf(0, 480, 720, 1080)
             val defaultFps = listOf(15, 30, 60)
             val defaultBitrates = listOf(2, 4, 8)
@@ -212,17 +156,9 @@ fun ScrcpyScreen(
             if (config.bitRateMbps !in defaultBitrates) newConfig = newConfig.copy(bitRateMbps = 8)
             if (config.audioBitRateKbps !in defaultAudioBitrates) newConfig = newConfig.copy(audioBitRateKbps = 128)
             if (config.newDisplayDpi !in defaultDpis) newConfig = newConfig.copy(newDisplayDpi = null)
-            config = newConfig
+            if (newConfig != config) onConfigChange(newConfig)
         }
     }
-
-    val torchOn = scrcpyVm.torchOn
-    val errorMessage = scrcpyVm.errorMessage
-
-    val videoWidth = scrcpyVm.videoWidth
-    val videoHeight = scrcpyVm.videoHeight
-
-    val activeSession = scrcpyVm.activeSession
 
     var discoveredCameras by remember(activeId) {
         mutableStateOf(activeId?.let { ScrcpyDiscoveryCache.getCameras(it) } ?: emptyList())
@@ -252,20 +188,21 @@ fun ScrcpyScreen(
     }
     var refreshAppsTrigger by remember { mutableIntStateOf(0) }
 
-    val apiLevel = activeConn?.apiLevel ?: 30
+    // Offline profiles are validated against the real API level at connection time.
+    val apiLevel = activeConn?.apiLevel ?: if (activeConn == null) 33 else 30
     val supportsAudio = apiLevel >= 30
     val supportsCamera = apiLevel >= 31
     val supportsVirtual = apiLevel >= 29
 
     LaunchedEffect(supportsCamera) {
-        if (!supportsCamera && config.videoSource == "camera") {
-            config = config.copy(videoSource = "display")
+        if (!isMirroring && !supportsCamera && config.videoSource == "camera") {
+            onConfigChange(config.copy(videoSource = "display"))
         }
     }
 
     LaunchedEffect(supportsVirtual) {
-        if (!supportsVirtual && config.videoSource == "virtual") {
-            config = config.copy(videoSource = "display")
+        if (!isMirroring && !supportsVirtual && config.videoSource == "virtual") {
+            onConfigChange(config.copy(videoSource = "display"))
         }
     }
 
@@ -361,6 +298,139 @@ fun ScrcpyScreen(
         }
     }
 
+    VideoSettings(
+        config, isMirroring, supportsAudio, supportsCamera, supportsVirtual, apiLevel,
+        allowCustomValues, customMaxSizes, customFps, customBitrates, customDpis,
+        discoveredCameras, cameraDiscoveryState, discoveredApps, appDiscoveryState,
+        onRefreshCameras = {
+            activeId?.let { ScrcpyDiscoveryCache.clearCameras(it) }
+            discoveredCameras = emptyList()
+            refreshCamerasTrigger++
+        },
+        onRefreshApps = {
+            activeId?.let { ScrcpyDiscoveryCache.clearApps(it) }
+            discoveredApps = emptyList()
+            refreshAppsTrigger++
+        },
+        onConfigChange = onConfigChange,
+        onOpenAddDialog = { activeAddDialog = it }
+    )
+    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+    AudioSettings(
+        config, isMirroring, supportsAudio, apiLevel, allowCustomValues, customAudioBitrates,
+        onConfigChange = onConfigChange,
+        onOpenAddDialog = { activeAddDialog = it }
+    )
+    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+    DisplaySettings(
+        config, isMirroring,
+        showFloatingNav = config.showFloatingNav,
+        showTouchpadOverlay = config.showTouchpad,
+        showKeyboard = config.showKeyboard,
+        onShowFloatingNavChange = { onDisplayChange(config.copy(showFloatingNav = it)) },
+        onShowTouchpadChange = { onDisplayChange(config.copy(showTouchpad = it)) },
+        onShowKeyboardChange = { onDisplayChange(config.copy(showKeyboard = it)) },
+        onConfigChange = onDisplayChange
+    )
+
+    activeAddDialog?.let { type ->
+        CustomValueDialog(type, onDismiss = { activeAddDialog = null }) { num ->
+            fun add(key: String, values: List<Int>): List<Int> {
+                val updated = (values + num).distinct().sorted()
+                prefs.edit().putStringSet(key, updated.map { it.toString() }.toSet()).apply()
+                return updated
+            }
+            val updated = when (type) {
+                AddCustomDialogType.MAX_SIZE -> {
+                    customMaxSizes = add("scrcpy_custom_max_sizes", customMaxSizes)
+                    config.copy(maxSize = num)
+                }
+                AddCustomDialogType.FPS -> {
+                    customFps = add("scrcpy_custom_fps", customFps)
+                    config.copy(maxFps = num)
+                }
+                AddCustomDialogType.BITRATE -> {
+                    customBitrates = add("scrcpy_custom_bitrates", customBitrates)
+                    config.copy(bitRateMbps = num)
+                }
+                AddCustomDialogType.AUDIO_BITRATE -> {
+                    customAudioBitrates = add("scrcpy_custom_audio_bitrates", customAudioBitrates)
+                    config.copy(audioBitRateKbps = num)
+                }
+                AddCustomDialogType.DPI -> {
+                    customDpis = add("scrcpy_custom_dpis", customDpis)
+                    config.copy(newDisplayDpi = num)
+                }
+            }
+            onConfigChange(updated)
+            activeAddDialog = null
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScrcpyScreen(
+    vm: AdbViewModel,
+    scrcpyVm: ScrcpyViewModel = viewModel(),
+    quick: Boolean = false,
+    onFullScreenChange: (Boolean) -> Unit = {}
+) {
+    val context = LocalContext.current
+    val request = scrcpyVm.request
+    val activeId = request?.deviceId ?: vm.activeDeviceId
+    val activeConn = activeId?.let { vm.devices[it] }
+    val isDeviceConnected = activeConn?.client != null
+    val deviceKey = if (quick) null else activeConn?.uniqueId ?: activeId
+    val isMirroring = scrcpyVm.isMirroring
+    val isRecording = scrcpyVm.isRecording
+    val activeSession = scrcpyVm.activeSession
+    val torchOn = scrcpyVm.torchOn
+    val errorMessage = scrcpyVm.errorMessage
+    val videoWidth = scrcpyVm.videoWidth
+    val videoHeight = scrcpyVm.videoHeight
+    var config by remember(activeId) {
+        mutableStateOf(request?.config ?: ScrcpyConfigStore.load(context, deviceKey) ?: ScrcpyConfig())
+    }
+    var rememberSettings by remember(deviceKey) {
+        mutableStateOf(!quick && ScrcpyConfigStore.isRememberEnabled(context, deviceKey))
+    }
+    var isFullScreen by rememberSaveable { mutableStateOf(quick) }
+    var controlsExpanded by rememberSaveable(isMirroring) { mutableStateOf(false) }
+    var selectedTab by remember(isDeviceConnected) {
+        mutableStateOf(if (isDeviceConnected || isMirroring) ScrcpyTab.CONFIGURATOR else ScrcpyTab.RECORDINGS)
+    }
+    val canRecord = (config.videoEnabled || config.audioEnabled) &&
+        (!config.videoEnabled || config.videoCodec in listOf("h264", "h265")) &&
+        (!config.audioEnabled || config.audioCodec == "aac")
+
+    BackHandler(enabled = isFullScreen) {
+        if (quick) scrcpyVm.stopMirroring() else isFullScreen = false
+    }
+    LaunchedEffect(isFullScreen, isMirroring) {
+        if (!isMirroring) isFullScreen = false
+        onFullScreenChange(isFullScreen)
+    }
+    LaunchedEffect(config, activeSession) {
+        if (activeSession != null) scrcpyVm.updateSessionOptions(config)
+    }
+
+    val assistEnabled = scrcpyVm.foreground && config.autoKeyboard && config.controlEnabled &&
+        config.videoEnabled && config.videoSource == "display"
+    val keyboard = remember(activeSession, assistEnabled) { PasswordKeyboard() }
+    var automaticKeyboard by remember(activeSession, assistEnabled) { mutableStateOf(false) }
+    var secureKeyboardVisible by remember(activeSession, assistEnabled) { mutableStateOf(false) }
+    LaunchedEffect(activeSession, assistEnabled) {
+        val session = activeSession ?: return@LaunchedEffect
+        if (!assistEnabled) return@LaunchedEffect
+        while (true) {
+            val status = session.currentEditorStatus()
+            secureKeyboardVisible = status.secureVisible == true
+            automaticKeyboard = keyboard.update(status, scrcpyVm.showKeyboard, automaticKeyboard)
+            kotlinx.coroutines.delay(if (secureKeyboardVisible) 600L else 1200L)
+        }
+    }
+
     val isModeSupported = activeConn == null || activeConn.mode !in setOf(AdbDeviceMode.SIDELOAD, AdbDeviceMode.RECOVERY, AdbDeviceMode.RESCUE)
     val unsupportedModeName = when (activeConn?.mode) {
         AdbDeviceMode.SIDELOAD -> "Sideload"
@@ -378,50 +448,6 @@ fun ScrcpyScreen(
         onDispose {
             onFullScreenChange(false)
         }
-    }
-
-    fun startMirroring(holder: SurfaceHolder? = null) {
-        val activeClient = client ?: return
-        val validationErrors = config.validate(apiLevel)
-        if (validationErrors.isNotEmpty()) {
-            scrcpyVm.errorMessage = context.getString(R.string.scrcpy_invalid_config_prefix) + validationErrors.joinToString("\n") { "\u2022 $it" }
-            scrcpyVm.isMirroring = false
-            return
-        }
-
-        if (rememberSettings && deviceKey != null) {
-            ScrcpyConfigStore.save(context, deviceKey, config)
-        }
-
-        val isDisplayMode = config.videoEnabled && config.videoSource != "camera"
-        scrcpyVm.showFloatingNav = if (isDisplayMode) config.showFloatingNav else false
-        scrcpyVm.showTouchpadOverlay = if (isDisplayMode) config.showTouchpad else false
-        scrcpyVm.showKeyboard = if (isDisplayMode) config.showKeyboard else false
-
-        val session = ScrcpySession(
-            context = context.applicationContext,
-            client = activeClient,
-            config = config,
-            onDimensions = { w, h ->
-                scrcpyVm.videoWidth = w
-                scrcpyVm.videoHeight = h
-            },
-            onError = { msg ->
-                if (scrcpyVm.isMirroring) {
-                    scrcpyVm.errorMessage = msg
-                    scrcpyVm.stopMirroring()
-                }
-            },
-            onRecordingStateChanged = { recording ->
-                scrcpyVm.isRecording = recording
-            },
-            awaitPreviousTeardown = {
-                scrcpyVm.awaitPreviousTeardown()
-            }
-        )
-        scrcpyVm.activeSession = session
-        scrcpyVm.isMirroring = true
-        session.start(holder)
     }
 
     fun toggleRecording() {
@@ -450,13 +476,22 @@ fun ScrcpyScreen(
                 contentAlignment = Alignment.Center
             ) {
                 if (isMirroring) {
-                    if (config.videoEnabled) {
+                    if (activeSession == null) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator(color = Color.White)
+                            Text(stringResource(R.string.status_connecting), color = Color.White)
+                            TextButton(onClick = { stopMirroring() }) { Text(stringResource(R.string.btn_cancel)) }
+                        }
+                    } else if (config.videoEnabled) key(activeSession) {
                         ScrcpyVideoPlayer(
                             modifier = Modifier.fillMaxSize(),
                             session = activeSession,
+                            foreground = scrcpyVm.foreground,
                             videoWidth = videoWidth,
                             videoHeight = videoHeight,
                             isFullScreen = isFullScreen,
+                            controlsExpanded = controlsExpanded,
+                            onControlsExpandedChange = { controlsExpanded = it },
                             showFloatingNav = scrcpyVm.showFloatingNav && config.videoSource != "camera",
                             onToggleFloatingNav = {
                                 if (config.videoSource != "camera") {
@@ -474,18 +509,25 @@ fun ScrcpyScreen(
                                     val next = !scrcpyVm.showTouchpadOverlay
                                     scrcpyVm.showTouchpadOverlay = next
                                     config = config.copy(showTouchpad = next)
-                                    if (next) activeSession?.ensureUhidDevices()
+                                    if (next) activeSession.ensureUhidDevices()
                                     if (rememberSettings && deviceKey != null) {
                                         ScrcpyConfigStore.save(context, deviceKey, config)
                                     }
                                 }
                             },
-                            showKeyboard = scrcpyVm.showKeyboard && config.videoSource != "camera",
+                            showKeyboard = (scrcpyVm.showKeyboard || automaticKeyboard) && config.videoSource != "camera",
+                            secureKeyboardVisible = secureKeyboardVisible,
+                            autoHideSecureKeyboard = config.autoHideSecureKeyboard,
+                            onRemoteKeyboardHideSent = {
+                                automaticKeyboard = keyboard.onRemoteHideSent(manual = scrcpyVm.showKeyboard)
+                            },
                             onToggleKeyboard = { next ->
-                                if (config.videoSource != "camera") {
+                                if (automaticKeyboard && !next) {
+                                    automaticKeyboard = false
+                                } else if (config.videoSource != "camera") {
                                     scrcpyVm.showKeyboard = next
                                     config = config.copy(showKeyboard = next)
-                                    if (next) activeSession?.ensureUhidDevices()
+                                    if (next) activeSession.ensureUhidDevices()
                                     if (rememberSettings && deviceKey != null) {
                                         ScrcpyConfigStore.save(context, deviceKey, config)
                                     }
@@ -499,10 +541,12 @@ fun ScrcpyScreen(
                             onToggleRecord = { toggleRecording() },
                             onToggleTorch = {
                                 scrcpyVm.torchOn = !torchOn
-                                activeSession?.sendCameraSetTorch(scrcpyVm.torchOn)
+                                activeSession.sendCameraSetTorch(scrcpyVm.torchOn)
                             },
-                            onToggleFullScreen = { isFullScreen = !isFullScreen },
-                            onRotateDevice = { activeSession?.sendRotateDevice() },
+                            onToggleFullScreen = {
+                                if (quick) stopMirroring() else isFullScreen = !isFullScreen
+                            },
+                            onRotateDevice = { activeSession.sendRotateDevice() },
                             onPasteClipboard = if (config.controlEnabled && config.videoSource != "camera") {
                                 {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -510,34 +554,19 @@ fun ScrcpyScreen(
                                     if (clip != null && clip.itemCount > 0) {
                                         val text = clip.getItemAt(0)?.text?.toString()
                                         if (!text.isNullOrEmpty()) {
-                                            activeSession?.sendSetClipboard(text, paste = true)
+                                            activeSession.sendSetClipboard(text, paste = true)
                                         }
                                     }
                                 }
                             } else null,
                             onStop = { stopMirroring() },
-                            onNavBack = { activeSession?.sendNavBack() },
-                            onNavHome = { activeSession?.sendNavHome() },
-                            onNavRecents = { activeSession?.sendNavRecents() },
-                            onKeyEvent = { action, keyCode ->
-                                activeSession?.sendKeycode(action, keyCode)
-                            },
-                            onTouchEvent = { action, pointerId, x, y, vw, vh ->
-                                if (config.videoSource != "camera") {
-                                    activeSession?.sendTouchEvent(action, pointerId, x, y, vw, vh)
-                                }
-                            },
-                            onSurfaceCreated = { holder ->
-                                val existingSession = activeSession
-                                if (existingSession != null && isMirroring) {
-                                    existingSession.attachSurface(holder.surface)
-                                } else {
-                                    startMirroring(holder)
-                                }
-                            },
-                            onSurfaceDestroyed = {
-                                activeSession?.detachSurface()
-                            }
+                            onNavBack = activeSession::sendNavBack,
+                            onNavHome = activeSession::sendNavHome,
+                            onNavRecents = activeSession::sendNavRecents,
+                            onKeyEvent = activeSession::sendKeycode,
+                            onTouchEvent = activeSession::sendTouchEvent,
+                            onSurfaceCreated = activeSession::startOrAttach,
+                            onSurfaceDestroyed = { activeSession.detachSurface() }
                         )
                     } else {
                         ScrcpyAudioOnlyPlayer(
@@ -723,107 +752,18 @@ fun ScrcpyScreen(
                                 ) {
                                     Card(modifier = Modifier.fillMaxWidth()) {
                                         Column(modifier = Modifier.padding(16.dp)) {
-                                            VideoSettings(
+                                            ScrcpyOptions(
+                                                activeConn = activeConn,
                                                 config = config,
                                                 isMirroring = isMirroring,
-                                                supportsAudio = supportsAudio,
-                                                supportsCamera = supportsCamera,
-                                                supportsVirtual = supportsVirtual,
-                                                apiLevel = apiLevel,
-                                                allowCustomValues = allowCustomValues,
-                                                customMaxSizes = customMaxSizes,
-                                                customFps = customFps,
-                                                customBitrates = customBitrates,
-                                                customDpis = customDpis,
-                                                discoveredCameras = discoveredCameras,
-                                                cameraDiscoveryState = cameraDiscoveryState,
-                                                discoveredApps = discoveredApps,
-                                                appDiscoveryState = appDiscoveryState,
-                                                onRefreshCameras = {
-                                                    activeId?.let { ScrcpyDiscoveryCache.clearCameras(it) }
-                                                    discoveredCameras = emptyList()
-                                                    if (supportsCamera && config.videoSource == "camera") {
-                                                        cameraDiscoveryState = DiscoveryState.LOADING
-                                                    }
-                                                    refreshCamerasTrigger++
-                                                },
-                                                onRefreshApps = {
-                                                    activeId?.let { ScrcpyDiscoveryCache.clearApps(it) }
-                                                    discoveredApps = emptyList()
-                                                    if (supportsVirtual && config.videoSource == "virtual") {
-                                                        appDiscoveryState = DiscoveryState.LOADING
-                                                    }
-                                                    refreshAppsTrigger++
-                                                },
                                                 onConfigChange = { config = it },
-                                                onOpenAddDialog = { type ->
-                                                    activeAddDialog = type
-                                                    dialogInputValue = ""
-                                                    dialogErrorMsg = null
-                                                }
-                                            )
-
-                                            Spacer(Modifier.height(12.dp))
-                                            HorizontalDivider()
-                                            Spacer(Modifier.height(12.dp))
-
-                                            AudioSettings(
-                                                config = config,
-                                                isMirroring = isMirroring,
-                                                supportsAudio = supportsAudio,
-                                                apiLevel = apiLevel,
-                                                allowCustomValues = allowCustomValues,
-                                                customAudioBitrates = customAudioBitrates,
-                                                onConfigChange = { config = it },
-                                                onOpenAddDialog = { type ->
-                                                    activeAddDialog = type
-                                                    dialogInputValue = ""
-                                                    dialogErrorMsg = null
-                                                }
-                                            )
-
-                                            Spacer(Modifier.height(12.dp))
-                                            HorizontalDivider()
-                                            Spacer(Modifier.height(12.dp))
-
-                                            DisplaySettings(
-                                                config = config,
-                                                isMirroring = isMirroring,
-                                                showFloatingNav = scrcpyVm.showFloatingNav,
-                                                showTouchpadOverlay = scrcpyVm.showTouchpadOverlay,
-                                                showKeyboard = scrcpyVm.showKeyboard,
-                                                onShowFloatingNavChange = { next ->
-                                                    if (config.videoEnabled && config.videoSource != "camera") {
-                                                        scrcpyVm.showFloatingNav = next
-                                                        config = config.copy(showFloatingNav = next)
-                                                        if (rememberSettings && deviceKey != null) {
-                                                            ScrcpyConfigStore.save(context, deviceKey, config)
-                                                        }
-                                                    }
-                                                },
-                                                onShowTouchpadChange = { next ->
-                                                    if (config.videoEnabled && config.videoSource != "camera") {
-                                                        scrcpyVm.showTouchpadOverlay = next
-                                                        config = config.copy(showTouchpad = next)
-                                                        if (next) activeSession?.ensureUhidDevices()
-                                                        if (rememberSettings && deviceKey != null) {
-                                                            ScrcpyConfigStore.save(context, deviceKey, config)
-                                                        }
-                                                    }
-                                                },
-                                                onShowKeyboardChange = { next ->
-                                                    if (config.videoEnabled && config.videoSource != "camera") {
-                                                        scrcpyVm.showKeyboard = next
-                                                        config = config.copy(showKeyboard = next)
-                                                        if (next) activeSession?.ensureUhidDevices()
-                                                        if (rememberSettings && deviceKey != null) {
-                                                            ScrcpyConfigStore.save(context, deviceKey, config)
-                                                        }
-                                                    }
-                                                },
-                                                onConfigChange = {
+                                                onDisplayChange = {
                                                     config = it
                                                     if (config.videoEnabled && config.videoSource != "camera") {
+                                                        scrcpyVm.showFloatingNav = it.showFloatingNav
+                                                        scrcpyVm.showTouchpadOverlay = it.showTouchpad
+                                                        scrcpyVm.showKeyboard = it.showKeyboard
+                                                        if (it.showKeyboard || it.showTouchpad) activeSession?.ensureUhidDevices()
                                                         activeSession?.clipboardSyncEnabled = it.clipboardSync
                                                     }
                                                     if (rememberSettings && deviceKey != null) {
@@ -900,19 +840,16 @@ fun ScrcpyScreen(
                                                     scrcpyVm.errorMessage = null
                                                     if (isMirroring) {
                                                         stopMirroring()
-                                                    } else {
+                                                    } else if (activeConn != null) {
                                                         if (rememberSettings && deviceKey != null) {
                                                             ScrcpyConfigStore.save(context, deviceKey, config)
                                                         }
-                                                        if (config.videoEnabled) {
-                                                            scrcpyVm.isMirroring = true
-                                                        } else {
-                                                            scrcpyVm.isMirroring = true
-                                                            startMirroring(null)
-                                                        }
+                                                        scrcpyVm.open(context, vm, MirrorProfile(
+                                                            activeConn.label, activeConn.id, config, activeConn.uniqueId
+                                                        ))
                                                     }
                                                 },
-                                                enabled = isDeviceConnected && isModeSupported,
+                                                enabled = isMirroring || (isDeviceConnected && isModeSupported),
                                                 shape = RoundedCornerShape(12.dp),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
@@ -945,9 +882,13 @@ fun ScrcpyScreen(
             }
         }
     }
+}
 
-    if (activeAddDialog != null) {
-        val dialogType = activeAddDialog!!
+@Composable
+private fun CustomValueDialog(dialogType: AddCustomDialogType, onDismiss: () -> Unit, onAdd: (Int) -> Unit) {
+    key(dialogType) {
+        var dialogInputValue by remember { mutableStateOf("") }
+        var dialogErrorMsg by remember { mutableStateOf<String?>(null) }
         val titleText = when (dialogType) {
             AddCustomDialogType.MAX_SIZE -> stringResource(R.string.dialog_add_max_size_title)
             AddCustomDialogType.FPS -> stringResource(R.string.dialog_add_fps_title)
@@ -965,7 +906,7 @@ fun ScrcpyScreen(
         val invalidNumMsg = stringResource(R.string.err_invalid_positive_number)
 
         AlertDialog(
-            onDismissRequest = { activeAddDialog = null },
+            onDismissRequest = onDismiss,
             title = { Text(titleText) },
             text = {
                 Column {
@@ -995,39 +936,7 @@ fun ScrcpyScreen(
                         if (num == null || num <= 0) {
                             dialogErrorMsg = invalidNumMsg
                         } else {
-                            when (dialogType) {
-                                AddCustomDialogType.MAX_SIZE -> {
-                                    val newList = (customMaxSizes + num).distinct().sorted()
-                                    customMaxSizes = newList
-                                    prefs.edit().putStringSet("scrcpy_custom_max_sizes", newList.map { it.toString() }.toSet()).apply()
-                                    config = config.copy(maxSize = num)
-                                }
-                                AddCustomDialogType.FPS -> {
-                                    val newList = (customFps + num).distinct().sorted()
-                                    customFps = newList
-                                    prefs.edit().putStringSet("scrcpy_custom_fps", newList.map { it.toString() }.toSet()).apply()
-                                    config = config.copy(maxFps = num)
-                                }
-                                AddCustomDialogType.BITRATE -> {
-                                    val newList = (customBitrates + num).distinct().sorted()
-                                    customBitrates = newList
-                                    prefs.edit().putStringSet("scrcpy_custom_bitrates", newList.map { it.toString() }.toSet()).apply()
-                                    config = config.copy(bitRateMbps = num)
-                                }
-                                AddCustomDialogType.AUDIO_BITRATE -> {
-                                    val newList = (customAudioBitrates + num).distinct().sorted()
-                                    customAudioBitrates = newList
-                                    prefs.edit().putStringSet("scrcpy_custom_audio_bitrates", newList.map { it.toString() }.toSet()).apply()
-                                    config = config.copy(audioBitRateKbps = num)
-                                }
-                                AddCustomDialogType.DPI -> {
-                                    val newList = (customDpis + num).distinct().sorted()
-                                    customDpis = newList
-                                    prefs.edit().putStringSet("scrcpy_custom_dpis", newList.map { it.toString() }.toSet()).apply()
-                                    config = config.copy(newDisplayDpi = num)
-                                }
-                            }
-                            activeAddDialog = null
+                            onAdd(num)
                         }
                     }
                 ) {
@@ -1035,7 +944,7 @@ fun ScrcpyScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { activeAddDialog = null }) {
+                TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.btn_cancel))
                 }
             }
@@ -2414,6 +2323,39 @@ private fun DisplaySettings(
             enabled = keyboardEnabled
         )
     }
+    if (isDisplaySupported && config.controlEnabled && config.videoSource == "display") {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.mirror_auto_keyboard), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.mirror_auto_keyboard_description),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Switch(checked = config.autoKeyboard, onCheckedChange = { onConfigChange(config.copy(autoKeyboard = it)) })
+        }
+        val autoHideEnabled = config.autoKeyboard
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.mirror_auto_hide_secure_keyboard),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (autoHideEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
+                )
+                Text(
+                    stringResource(R.string.mirror_auto_hide_secure_keyboard_description),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (autoHideEnabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
+                )
+            }
+            Switch(
+                checked = config.autoHideSecureKeyboard,
+                onCheckedChange = { onConfigChange(config.copy(autoHideSecureKeyboard = it)) },
+                enabled = autoHideEnabled
+            )
+        }
+    }
 }
 
 @Composable
@@ -2488,14 +2430,20 @@ private fun FloatingVerticalNavBar(
 private fun ScrcpyVideoPlayer(
     modifier: Modifier,
     session: ScrcpySession? = null,
+    foreground: Boolean,
     videoWidth: Int?,
     videoHeight: Int?,
     isFullScreen: Boolean,
+    controlsExpanded: Boolean,
+    onControlsExpandedChange: (Boolean) -> Unit,
     showFloatingNav: Boolean,
     onToggleFloatingNav: () -> Unit = {},
     showTouchpadOverlay: Boolean = false,
     onToggleTouchpadOverlay: () -> Unit = {},
     showKeyboard: Boolean = false,
+    secureKeyboardVisible: Boolean,
+    autoHideSecureKeyboard: Boolean = true,
+    onRemoteKeyboardHideSent: () -> Unit,
     onToggleKeyboard: (Boolean) -> Unit = {},
     bindVolumeKeys: Boolean,
     videoSourceIsCamera: Boolean,
@@ -2588,7 +2536,6 @@ private fun ScrcpyVideoPlayer(
     val isImeVisible = WindowInsets.isImeVisible
     var imeBuffer by remember { mutableStateOf(TextFieldValue("  ", selection = TextRange(2))) }
 
-    var controlsExpanded by remember { mutableStateOf(false) }
     var overlayRectInRoot by remember { mutableStateOf(Rect.Zero) }
     var videoPositionInRoot by remember { mutableStateOf(Offset.Zero) }
 
@@ -2600,7 +2547,9 @@ private fun ScrcpyVideoPlayer(
         }
     }
 
-    var imeWasVisible by remember { mutableStateOf(false) }
+    // A new activation must request focus even if showKeyboard was already true.
+    var keyboardActivation by remember { mutableIntStateOf(0) }
+    var imeWasVisible by remember(keyboardActivation) { mutableStateOf(isImeVisible) }
     LaunchedEffect(isImeVisible) {
         if (isImeVisible) {
             imeWasVisible = true
@@ -2612,18 +2561,17 @@ private fun ScrcpyVideoPlayer(
         }
     }
 
-    LaunchedEffect(showKeyboard, videoSourceIsCamera) {
+    LaunchedEffect(showKeyboard, videoSourceIsCamera, keyboardActivation) {
         if (showKeyboard && !videoSourceIsCamera) {
             session?.ensureUhidDevices()
             runCatching { keyboardFocusRequester.requestFocus() }
+            // Let the focused text field establish its input connection first.
+            withFrameNanos { }
             keyboardController?.show()
         } else {
             keyboardController?.hide()
+            runCatching { focusRequester.requestFocus() }
         }
-    }
-
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
     }
 
     BoxWithConstraints(
@@ -2824,6 +2772,19 @@ private fun ScrcpyVideoPlayer(
                     true
                 }
         )
+
+        val videoView = surfaceViewRef
+        if (foreground && hasDimensions && !videoSourceIsCamera && videoView != null && session != null) {
+            MirrorVideoHealth(
+                videoView, session, secureKeyboardVisible,
+                autoHideSecureKeyboard = autoHideSecureKeyboard,
+                onRemoteKeyboardHideSent = {
+                    onRemoteKeyboardHideSent()
+                    keyboardActivation++
+                },
+                hintModifier = if (isFullScreen) Modifier.imePadding() else Modifier
+            )
+        }
 
         // Floating Draggable & Edge-Aware Sticky Controls
         val density = LocalDensity.current
@@ -3085,7 +3046,7 @@ private fun ScrcpyVideoPlayer(
                 modifier = Modifier.pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = {
-                            controlsExpanded = false
+                            onControlsExpandedChange(false)
                         },
                         onDrag = { change, dragAmount ->
                             change.consume()
@@ -3108,7 +3069,7 @@ private fun ScrcpyVideoPlayer(
                 }
             ) {
                 IconButton(
-                    onClick = { controlsExpanded = !controlsExpanded },
+                    onClick = { onControlsExpandedChange(!controlsExpanded) },
                     colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.6f))
                 ) {
                     Icon(

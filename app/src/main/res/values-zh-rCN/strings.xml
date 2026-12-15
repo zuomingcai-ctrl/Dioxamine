@@ -2,6 +2,34 @@
 <resources>
     <string name="app_name">Dioxamine</string>
 
+    <string name="mirror_phones">我的手机</string>
+    <string name="mirror_classic">经典界面</string>
+    <string name="mirror_add">添加手机</string>
+    <string name="mirror_edit">编辑手机</string>
+    <string name="mirror_name">备注名（选填）</string>
+    <string name="mirror_save">保存</string>
+    <string name="mirror_delete">从列表中移除“%1$s”？</string>
+    <string name="mirror_empty">一键开启手机镜像</string>
+    <string name="mirror_hint">添加手机并设置镜像选项，之后点击列表中的手机即可全屏镜像。</string>
+    <string name="mirror_target_hint">选择已连接的手机，或输入 ADB 地址和端口。首次无线配对请前往经典界面。</string>
+    <string name="mirror_duplicate">该手机已在列表中。</string>
+    <string name="mirror_invalid_address">请检查地址，端口范围为 1 至 65535。</string>
+    <string name="mirror_requires_video">全屏镜像需要启用视频。</string>
+    <string name="mirror_usb_missing">请通过 USB 连接该手机并允许访问。</string>
+    <string name="mirror_connect_failed">连接失败，请在经典界面检查 ADB 地址和配对状态。</string>
+    <string name="adb_handshake_timeout_hint">连接超时。请解锁被控手机，在弹出的「允许 USB 调试」窗口点允许，并确认两台手机在同一 Wi‑Fi。经典无线 ADB 端口一般为 5555。</string>
+    <string name="mirror_wrong_device">当前连接的手机与保存的设备不符，请确认地址后再编辑列表项。</string>
+    <string name="mirror_return_home">停止镜像并返回“我的手机”？</string>
+    <string name="mirror_auto_keyboard">密码输入辅助</string>
+    <string name="mirror_auto_keyboard_description">识别到密码框时自动打开本机键盘。安全键盘收起后才打开本机键盘。</string>
+    <string name="mirror_auto_hide_secure_keyboard">自动收起安全键盘</string>
+    <string name="mirror_auto_hide_secure_keyboard_description">安全键盘盖住画面时自动发送一次返回键。关闭后需手动点击收起。</string>
+    <string name="mirror_secure_keyboard_hint">点击“收起安全键盘”将向被控手机发送一次返回键，并打开本机虚拟键盘。</string>
+    <string name="mirror_secure_keyboard_retry_hint">如果安全键盘还在，点击“收起安全键盘”会再发送一次返回键，并打开本机虚拟键盘。</string>
+    <string name="mirror_hide_remote_keyboard">收起安全键盘</string>
+    <string name="mirror_blank_hint">暂时没有可见画面。如果手机正在显示受保护的页面，请在手机上完成操作，镜像会自动恢复。</string>
+    <string name="mirror_refresh_video">刷新画面</string>
+
     <!-- 导航标签 -->
     <string name="tab_adb">ADB</string>
     <string name="tab_scrcpy">scrcpy</string>

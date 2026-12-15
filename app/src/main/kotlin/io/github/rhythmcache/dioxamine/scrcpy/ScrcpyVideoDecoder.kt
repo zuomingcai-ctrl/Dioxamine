@@ -11,6 +11,9 @@ import io.github.rhythmcache.adb.AdbStream
 import io.github.rhythmcache.dioxamine.adb.readExactly
 import io.github.rhythmcache.dioxamine.core.AppLogger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 import java.util.concurrent.CancellationException
@@ -157,6 +160,18 @@ class ScrcpyDecoder(
 
     suspend fun decodeStream(stream: AdbStream) = withContext(Dispatchers.IO) {
         AppLogger.i(TAG, "ScrcpyDecoder: Starting video stream decoding (framed mode)...")
+        // dequeueOutputBuffer(0) can miss the last frame of a static screen.
+        // Check again even when readExactly is suspended awaiting the next packet.
+        val queued = Channel<Unit>(Channel.CONFLATED)
+        val lateOutput = launch {
+            val info = MediaCodec.BufferInfo()
+            for (signal in queued) {
+                delay(32)
+                synchronized(codecLock) { codec?.let { drainOutput(it, info) } }
+                delay(120)
+                synchronized(codecLock) { codec?.let { drainOutput(it, info) } }
+            }
+        }
         try {
             // --- Step 1: Codec ID header (4 bytes) ---
             val codecIdBuf = ByteArray(4)
@@ -310,6 +325,7 @@ class ScrcpyDecoder(
                                 inputBuffer.clear()
                                 inputBuffer.put(finalBuffer, 0, finalSize)
                                 mc.queueInputBuffer(inIndex, 0, finalSize, pts, 0)
+                                queued.trySend(Unit)
                             }
                         }
 
@@ -332,6 +348,8 @@ class ScrcpyDecoder(
             AppLogger.e(TAG, "ScrcpyDecoder Error: ${e.message}", e)
             if (!isStoppedByUser()) throw e
         } finally {
+            lateOutput.cancel()
+            queued.close()
             stop()
         }
     }
@@ -344,7 +362,7 @@ class ScrcpyDecoder(
         while (true) {
             when {
                 outIndex >= 0 -> {
-                    runCatching { mc.releaseOutputBuffer(outIndex, true) }
+                    runCatching { mc.releaseOutputBuffer(outIndex, isSurfaceAttached) }
                     outIndex = try { mc.dequeueOutputBuffer(bufferInfo, 0) } catch (e: IllegalStateException) {
                         return
                     }
