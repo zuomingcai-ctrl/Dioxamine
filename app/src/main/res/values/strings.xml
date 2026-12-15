@@ -24,6 +24,8 @@
     <string name="mirror_return_home">Stop mirroring and return to My devices?</string>
     <string name="mirror_auto_keyboard">Password input assistance</string>
     <string name="mirror_auto_keyboard_description">Open the local keyboard for password fields. For a secure keyboard, open it after that keyboard is dismissed.</string>
+    <string name="mirror_landscape_on_start">Landscape when mirroring</string>
+    <string name="mirror_landscape_on_start_description">Rotate this phone to landscape when mirroring starts. The toolbar can turn it back for this session, and leaving the mirror restores the previous direction.</string>
     <string name="mirror_auto_hide_secure_keyboard">Dismiss secure keyboard automatically</string>
     <string name="mirror_auto_hide_secure_keyboard_description">Send Back once when a secure keyboard covers the picture. Turn this off to hide it manually.</string>
     <string name="mirror_secure_keyboard_hint">Tap Hide keyboard to send Back once to the remote phone and open the local keyboard.</string>
@@ -329,6 +331,8 @@
     <string name="cd_paste_clipboard">Paste Clipboard to Device</string>
     <string name="cd_toggle_torch">Toggle Torch</string>
     <string name="cd_rotate_device">Rotate Device</string>
+    <string name="cd_rotate_control_landscape">Rotate this phone to landscape</string>
+    <string name="cd_rotate_control_portrait">Rotate this phone to portrait</string>
     <string name="cd_toggle_fullscreen">Toggle Fullscreen</string>
     <string name="cd_stop_mirroring">Stop Mirroring</string>
     <string name="cd_expand_controls">Show Controls</string>

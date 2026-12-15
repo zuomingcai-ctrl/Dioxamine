@@ -1,5 +1,6 @@
 package io.github.rhythmcache.dioxamine.scrcpy
 
+import android.content.pm.ActivityInfo
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
@@ -78,6 +79,14 @@ class MirrorProfileTest {
         assertTrue(keyboard.update(EditorStatus.parse("12"), manual = false, automatic = false))
         assertFalse(keyboard.update(EditorStatus.parse("0"), manual = false, automatic = true))
         assertFalse(keyboard.update(EditorStatus.parse("81"), manual = true, automatic = false))
+    }
+
+    @Test fun landscapeOnStartDefaultsOffAndRoundTrips() {
+        assertFalse(ScrcpyConfig().landscapeOnStart)
+        assertFalse(mirrorJson.decodeFromString<ScrcpyConfig>("{}").landscapeOnStart)
+        assertTrue(mirrorJson.decodeFromString<ScrcpyConfig>("""{"landscapeOnStart":true}""").landscapeOnStart)
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, controlOrientation(landscape = true))
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, controlOrientation(landscape = false))
     }
 
     @Test fun assistanceDefaultsOnAndRespectsSavedOptOut() {

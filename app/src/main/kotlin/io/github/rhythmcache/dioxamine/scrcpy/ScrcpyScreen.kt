@@ -2,6 +2,8 @@ package io.github.rhythmcache.dioxamine.scrcpy
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.widget.Toast
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -63,6 +65,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -77,6 +80,7 @@ import io.github.rhythmcache.dioxamine.R
 import io.github.rhythmcache.dioxamine.adb.AdbViewModel
 import io.github.rhythmcache.adb.AdbDeviceMode
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
@@ -94,6 +98,12 @@ private enum class ScrcpyTab { CONFIGURATOR, LOGS, RECORDINGS }
 private enum class AddCustomDialogType { MAX_SIZE, FPS, BITRATE, AUDIO_BITRATE, DPI }
 private enum class ControlSide { LEFT, TOP, RIGHT, BOTTOM }
 private enum class DiscoveryState { IDLE, LOADING, SUCCESS, EMPTY, TIMED_OUT, FAILED }
+
+internal fun controlOrientation(landscape: Boolean): Int = if (landscape) {
+    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+} else {
+    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+}
 
 @Composable
 internal fun ScrcpyOptions(
@@ -410,6 +420,15 @@ fun ScrcpyScreen(
     LaunchedEffect(isFullScreen, isMirroring) {
         if (!isMirroring) isFullScreen = false
         onFullScreenChange(isFullScreen)
+    }
+    val activity = LocalActivity.current
+    val landscapeOnStart = rememberUpdatedState(config.landscapeOnStart)
+    DisposableEffect(activity, isMirroring) {
+        val host = activity
+        if (host == null || !isMirroring) return@DisposableEffect onDispose {}
+        val previous = host.requestedOrientation
+        if (landscapeOnStart.value) host.requestedOrientation = controlOrientation(landscape = true)
+        onDispose { host.requestedOrientation = previous }
     }
     LaunchedEffect(config, activeSession) {
         if (activeSession != null) scrcpyVm.updateSessionOptions(config)
@@ -2169,6 +2188,26 @@ private fun DisplaySettings(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.mirror_landscape_on_start), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.mirror_landscape_on_start_description),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(
+            checked = config.landscapeOnStart,
+            onCheckedChange = { onConfigChange(config.copy(landscapeOnStart = it)) }
+        )
+    }
+    Spacer(Modifier.height(8.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         val screenOffEnabled = !isMirroring && isDisplaySupported
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -2973,6 +3012,22 @@ private fun ScrcpyVideoPlayer(
                             tint = if (showKeyboard || isImeVisible) MaterialTheme.colorScheme.onPrimary else Color.White
                         )
                     }
+                }
+                val controlLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                val controlHost = LocalActivity.current
+                IconButton(
+                    onClick = {
+                        controlHost?.requestedOrientation = controlOrientation(landscape = !controlLandscape)
+                    },
+                    colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.6f))
+                ) {
+                    Icon(
+                        if (controlLandscape) Icons.Filled.StayCurrentPortrait else Icons.Filled.StayCurrentLandscape,
+                        contentDescription = stringResource(
+                            if (controlLandscape) R.string.cd_rotate_control_portrait else R.string.cd_rotate_control_landscape
+                        ),
+                        tint = Color.White
+                    )
                 }
                 IconButton(
                     onClick = onToggleFullScreen,

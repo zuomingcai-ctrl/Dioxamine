@@ -22,6 +22,7 @@ data class ScrcpyConfig(
     val showKeyboard: Boolean = false,
     val autoKeyboard: Boolean = true,
     val autoHideSecureKeyboard: Boolean = true,
+    val landscapeOnStart: Boolean = false,
 
     // --- Video source: display (default), camera, or virtual ---
     val videoSource: String = "display", // "display", "camera", or "virtual"
@@ -175,6 +176,7 @@ data class ScrcpyConfig(
         json.put("showKeyboard", showKeyboard)
         json.put("autoKeyboard", autoKeyboard)
         json.put("autoHideSecureKeyboard", autoHideSecureKeyboard)
+        json.put("landscapeOnStart", landscapeOnStart)
         json.put("videoSource", videoSource)
         cameraId?.let { json.put("cameraId", it) }
         cameraFacing?.let { json.put("cameraFacing", it) }
@@ -214,6 +216,7 @@ data class ScrcpyConfig(
                     showKeyboard = json.optBoolean("showKeyboard", false),
                     autoKeyboard = json.optBoolean("autoKeyboard", true),
                     autoHideSecureKeyboard = json.optBoolean("autoHideSecureKeyboard", true),
+                    landscapeOnStart = json.optBoolean("landscapeOnStart", false),
                     videoSource = json.optString("videoSource", "display"),
                     cameraId = json.optString("cameraId").takeIf { it.isNotEmpty() && it != "null" },
                     cameraFacing = json.optString("cameraFacing").takeIf { it.isNotEmpty() && it != "null" },

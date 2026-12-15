@@ -24,6 +24,8 @@
     <string name="mirror_return_home">停止镜像并返回“我的设备”？</string>
     <string name="mirror_auto_keyboard">密码输入辅助</string>
     <string name="mirror_auto_keyboard_description">识别到密码框时自动打开本机键盘。安全键盘收起后才打开本机键盘。</string>
+    <string name="mirror_landscape_on_start">进入镜像时横屏</string>
+    <string name="mirror_landscape_on_start_description">开始镜像时把本机转到横屏。本次仍可用工具栏转回，退出镜像后恢复原来的方向。</string>
     <string name="mirror_auto_hide_secure_keyboard">自动收起安全键盘</string>
     <string name="mirror_auto_hide_secure_keyboard_description">安全键盘盖住画面时自动发送一次返回键。关闭后需手动点击收起。</string>
     <string name="mirror_secure_keyboard_hint">点击“收起安全键盘”将向被控手机发送一次返回键，并打开本机虚拟键盘。</string>
@@ -329,6 +331,8 @@
     <string name="cd_paste_clipboard">将剪贴板内容粘贴到设备</string>
     <string name="cd_toggle_torch">开关闪光灯</string>
     <string name="cd_rotate_device">旋转设备</string>
+    <string name="cd_rotate_control_landscape">将本机转到横屏</string>
+    <string name="cd_rotate_control_portrait">将本机转到竖屏</string>
     <string name="cd_toggle_fullscreen">切换全屏</string>
     <string name="cd_stop_mirroring">停止镜像</string>
     <string name="cd_expand_controls">显示控制栏</string>
