@@ -42,7 +42,9 @@ internal class PasswordKeyboard {
     fun update(status: EditorStatus, manual: Boolean, automatic: Boolean): Boolean {
         if (manual || !automatic) awaitingRemoteHide = false
         if (status.secureVisible == true) {
-            val show = !manual && awaitingRemoteHide
+            // Do not open on the first prompt. A keyboard already opened for this
+            // field must stay up when the secure prompt returns.
+            val show = !manual && (awaitingRemoteHide || automatic)
             if (show) wasPassword = true
             return show
         }

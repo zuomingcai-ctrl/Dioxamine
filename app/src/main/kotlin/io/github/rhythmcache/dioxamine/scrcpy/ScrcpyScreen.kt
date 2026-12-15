@@ -2550,12 +2550,23 @@ private fun ScrcpyVideoPlayer(
     // A new activation must request focus even if showKeyboard was already true.
     var keyboardActivation by remember { mutableIntStateOf(0) }
     var imeWasVisible by remember(keyboardActivation) { mutableStateOf(isImeVisible) }
+    var secureKeyboardSettled by remember { mutableStateOf(true) }
+    LaunchedEffect(secureKeyboardVisible) {
+        if (secureKeyboardVisible) {
+            secureKeyboardSettled = false
+        } else {
+            kotlinx.coroutines.delay(800)
+            secureKeyboardSettled = true
+        }
+    }
     LaunchedEffect(isImeVisible) {
         if (isImeVisible) {
             imeWasVisible = true
         } else if (imeWasVisible) {
             imeWasVisible = false
-            if (showKeyboard) {
+            // A secure prompt hides the local keyboard for a moment. That is not
+            // the user dismissing it, including the inset change after it is gone.
+            if (showKeyboard && secureKeyboardSettled) {
                 onToggleKeyboard(false)
             }
         }

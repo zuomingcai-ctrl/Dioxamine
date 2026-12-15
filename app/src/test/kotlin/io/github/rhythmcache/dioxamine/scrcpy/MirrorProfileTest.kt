@@ -123,6 +123,20 @@ class MirrorProfileTest {
         assertFalse(keyboard.update(EditorStatus.parse("hidden\n0"), manual = false, automatic = false))
     }
 
+    @Test fun openKeyboardStaysOpenWhenTheSecureKeyboardReturns() {
+        val keyboard = PasswordKeyboard()
+        val shown = EditorStatus.parse("shown")
+        val password = EditorStatus.parse("hidden\n81")
+        val unknown = EditorStatus.parse("hidden")
+        assertTrue(keyboard.onRemoteHideSent(manual = false))
+        assertTrue(keyboard.update(shown, manual = false, automatic = true))
+        assertTrue(keyboard.update(password, manual = false, automatic = true))
+        assertTrue(keyboard.update(unknown, manual = false, automatic = true))
+        assertTrue(keyboard.update(shown, manual = false, automatic = true))
+        assertTrue(keyboard.update(password, manual = false, automatic = true))
+        assertFalse(keyboard.update(shown, manual = false, automatic = false))
+    }
+
     @Test fun secureBackWaitsUntilTheHardwareKeyboardExists() {
         assertFalse(shouldSendSecureBack(keyboardReady = false, secureVisible = true))
         assertFalse(shouldSendSecureBack(keyboardReady = false, secureVisible = false))
