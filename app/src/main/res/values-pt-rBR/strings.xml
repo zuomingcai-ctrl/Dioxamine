@@ -545,13 +545,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">Diversos</string>
-    <string name="adb_misc_tile_desc">Controles de exibição, ajustes de desenvolvedor e atalhos</string>
+    <string name="adb_misc_tile_desc">Conectividade, controles de exibição, ajustes de desenvolvedor e atalhos</string>
+    <string name="adb_misc_section_connectivity">Conectividade</string>
     <string name="adb_misc_section_app_process">Aplicativos &amp; processos</string>
     <string name="adb_misc_section_display">Tela &amp; orientação</string>
     <string name="adb_misc_section_system_ui">IU do sistema &amp; notificações</string>
     <string name="adb_misc_section_dev_tweaks">Opções do desenvolvedor &amp; ajustes de interface</string>
     <string name="adb_misc_section_battery">Emulação de bateria</string>
     <string name="adb_misc_section_intent_url">Intenção &amp; URL</string>
+
+    <string name="adb_misc_wifi_title">Alternar Wi-Fi</string>
+    <string name="adb_misc_wifi_desc">Liga ou desliga o Wi-Fi do dispositivo de destino. Desligar interrompe a depuração sem fio</string>
+    <string name="adb_misc_mobile_data_title">Alternar dados móveis</string>
+    <string name="adb_misc_mobile_data_desc">Liga ou desliga os dados móveis do SIM do dispositivo de destino</string>
+    <string name="adb_misc_bluetooth_title">Alternar Bluetooth</string>
+    <string name="adb_misc_bluetooth_desc">Liga ou desliga o Bluetooth do dispositivo de destino</string>
+    <string name="adb_misc_airplane_title">Alternar modo avião</string>
+    <string name="adb_misc_airplane_desc">Liga ou desliga o modo avião. Ligar interrompe a depuração sem fio</string>
+    <string name="adb_misc_radio_link_dropped">Comando enviado. A depuração sem fio pode ter sido interrompida porque o rádio desligou.</string>
 
     <string name="adb_misc_kill_app_title">Matar aplicativo em primeiro plano</string>
     <string name="adb_misc_kill_app_desc">Forçar a parada de qualquer aplicativo que esteja aberto na tela de destino</string>

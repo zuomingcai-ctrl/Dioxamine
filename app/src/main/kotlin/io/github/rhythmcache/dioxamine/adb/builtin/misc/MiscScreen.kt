@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import io.github.rhythmcache.dioxamine.R
 import io.github.rhythmcache.dioxamine.adb.AdbViewModel
 import io.github.rhythmcache.dioxamine.adb.builtin.AdbActionTile
+import io.github.rhythmcache.dioxamine.core.DeviceTransport
 import io.github.rhythmcache.dioxamine.core.executeShell
 import io.github.rhythmcache.dioxamine.core.executeShellResult
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +58,84 @@ enum class MiscDialogType {
 
 private fun escapeShellArg(arg: String): String {
     return "'" + arg.replace("'", "'\\''") + "'"
+}
+
+/**
+ * Runs a `cmd` service as the foreground Android user, then the plain command.
+ * On a single-user phone the shell is already user 0, so both paths are the same user.
+ * A second user, work profile, or app clone makes the shell user differ from the person
+ * actually using the phone. Bluetooth rejects that mismatch; the other radios usually do not.
+ */
+internal fun cmdAsCurrentUser(serviceArgs: String, fallback: String): String {
+    val user = "${'$'}(am get-current-user 2>/dev/null | tr -cd 0-9)"
+    val userVar = "${'$'}user"
+    return "user=$user; " +
+        "if [ -n \"$userVar\" ]; then cmd -u \"$userVar\" $serviceArgs && exit 0; fi; " +
+        fallback
+}
+
+private val CMD_WIFI_ENABLE = cmdAsCurrentUser(
+    "wifi set-wifi-enabled enabled",
+    "svc wifi enable || cmd wifi set-wifi-enabled enabled",
+)
+private val CMD_WIFI_DISABLE = cmdAsCurrentUser(
+    "wifi set-wifi-enabled disabled",
+    "svc wifi disable || cmd wifi set-wifi-enabled disabled",
+)
+private val CMD_DATA_ENABLE = cmdAsCurrentUser(
+    "phone data enable",
+    "svc data enable || cmd phone data enable",
+)
+private val CMD_DATA_DISABLE = cmdAsCurrentUser(
+    "phone data disable",
+    "svc data disable || cmd phone data disable",
+)
+internal fun bluetoothShell(action: String): String = cmdAsCurrentUser(
+    "bluetooth_manager $action",
+    "cmd bluetooth_manager $action && exit 0; svc bluetooth $action",
+)
+private val CMD_AIRPLANE_ENABLE = cmdAsCurrentUser(
+    "connectivity airplane-mode enable",
+    "cmd connectivity airplane-mode enable || (settings put global airplane_mode_on 1 && am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true)",
+)
+private val CMD_AIRPLANE_DISABLE = cmdAsCurrentUser(
+    "connectivity airplane-mode disable",
+    "cmd connectivity airplane-mode disable || (settings put global airplane_mode_on 0 && am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false)",
+)
+
+/**
+ * Interprets `settings get global` for the radios this screen toggles.
+ * Wi-Fi uses the historical 0/1/2/3 store: 1 and 2 are on, 3 is off because airplane mode forced it off.
+ * An unset mobile-data value follows the platform default and stays on.
+ */
+internal fun isRadioEnabled(settingsKey: String, raw: String): Boolean {
+    val token = raw.lineSequence().map { it.trim() }.lastOrNull { it.isNotEmpty() }.orEmpty()
+    return when (settingsKey) {
+        "wifi_on" -> when (token) {
+            "1", "2" -> true
+            "0", "3" -> false
+            else -> true
+        }
+        "bluetooth_on" -> token == "1" || token == "2"
+        "airplane_mode_on" -> token == "1"
+        "mobile_data" -> token != "0"
+        else -> token == "1"
+    }
+}
+
+/** Live adapter state from `dumpsys bluetooth_manager`. Null when the dump has neither flag. */
+internal fun isBluetoothAdapterOn(raw: String): Boolean? {
+    val enabled = Regex("""(?i)\benabled:\s*(true|false)\b""").find(raw)
+    if (enabled != null) {
+        return enabled.groupValues[1].equals("true", ignoreCase = true)
+    }
+    val state = Regex("""(?i)\bstate:\s*([A-Za-z0-9_]+)""").find(raw)?.groupValues?.get(1)
+        ?: return null
+    return when (state.uppercase()) {
+        "ON", "TURNING_ON", "BLE_ON", "12", "11", "15" -> true
+        "OFF", "TURNING_OFF", "10", "13" -> false
+        else -> null
+    }
 }
 
 @Composable
@@ -200,6 +279,78 @@ fun MiscScreen(
         }
     }
 
+    fun toggleRadio(
+        id: String,
+        settingsKey: String,
+        enableCommand: String,
+        disableCommand: String,
+        label: String
+    ) {
+        val targetClient = client
+        if (targetClient == null) {
+            Toast.makeText(context, context.getString(R.string.adb_misc_not_connected), Toast.LENGTH_SHORT).show()
+            return
+        }
+        runningActions[id] = true
+        val transport = activeConn?.transport
+        scope.launch(Dispatchers.IO) {
+            fun linkMayDrop(turningOn: Boolean): Boolean {
+                return transport == DeviceTransport.TCP &&
+                    ((id == "wifi" && !turningOn) || (id == "airplane_mode" && turningOn))
+            }
+            runCatching {
+                val current = targetClient.executeShellResult("settings get global $settingsKey", supportsShellV2)
+                if (!current.isSuccess) {
+                    val err = current.output.ifBlank { "Failed to read $label" }
+                    withContext(Dispatchers.Main) {
+                        outputs[id] = TileOutput("Error: $err", isError = true)
+                        runningActions[id] = false
+                    }
+                    return@runCatching
+                }
+                val turningOn = if (id == "bluetooth") {
+                    val dump = targetClient.executeShellResult(
+                        "dumpsys bluetooth_manager | grep -m 1 -E 'enabled:|state:'",
+                        supportsShellV2
+                    )
+                    val live = isBluetoothAdapterOn(dump.output)
+                    if (live != null) !live else !isRadioEnabled(settingsKey, current.output)
+                } else {
+                    !isRadioEnabled(settingsKey, current.output)
+                }
+                val setResult = targetClient.executeShellResult(
+                    if (turningOn) enableCommand else disableCommand,
+                    supportsShellV2
+                )
+                withContext(Dispatchers.Main) {
+                    val dropped = !setResult.isSuccess && setResult.exitCode == -1 && linkMayDrop(turningOn)
+                    if (setResult.isSuccess || dropped) {
+                        val stateText = if (turningOn) {
+                            context.getString(R.string.adb_misc_state_enabled)
+                        } else {
+                            context.getString(R.string.adb_misc_state_disabled)
+                        }
+                        val text = if (dropped) {
+                            "$label: $stateText\n${context.getString(R.string.adb_misc_radio_link_dropped)}"
+                        } else {
+                            "$label: $stateText"
+                        }
+                        outputs[id] = TileOutput(text, isError = false)
+                    } else {
+                        val err = setResult.output.ifBlank { "Failed to update $label" }
+                        outputs[id] = TileOutput("Error: $err", isError = true)
+                    }
+                    runningActions[id] = false
+                }
+            }.onFailure { e ->
+                withContext(Dispatchers.Main) {
+                    outputs[id] = TileOutput("Error: ${e.message}", isError = true)
+                    runningActions[id] = false
+                }
+            }
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(stringResource(R.string.adb_misc_tile_title)) },
@@ -221,9 +372,101 @@ fun MiscScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // -------------------------------------------------------------
+            // CONNECTIVITY
+            // -------------------------------------------------------------
+            item {
+                SectionHeader(stringResource(R.string.adb_misc_section_connectivity))
+            }
+
+            item {
+                MiscActionCard(
+                    id = "wifi",
+                    title = stringResource(R.string.adb_misc_wifi_title),
+                    description = stringResource(R.string.adb_misc_wifi_desc),
+                    icon = Icons.Filled.Wifi,
+                    isRunning = runningActions["wifi"] == true,
+                    output = outputs["wifi"],
+                    onExecute = {
+                        toggleRadio(
+                            "wifi",
+                            "wifi_on",
+                            CMD_WIFI_ENABLE,
+                            CMD_WIFI_DISABLE,
+                            context.getString(R.string.adb_misc_wifi_title)
+                        )
+                    },
+                    onDismissOutput = { outputs.remove("wifi") }
+                )
+            }
+
+            item {
+                MiscActionCard(
+                    id = "mobile_data",
+                    title = stringResource(R.string.adb_misc_mobile_data_title),
+                    description = stringResource(R.string.adb_misc_mobile_data_desc),
+                    icon = Icons.Filled.SignalCellularAlt,
+                    isRunning = runningActions["mobile_data"] == true,
+                    output = outputs["mobile_data"],
+                    onExecute = {
+                        toggleRadio(
+                            "mobile_data",
+                            "mobile_data",
+                            CMD_DATA_ENABLE,
+                            CMD_DATA_DISABLE,
+                            context.getString(R.string.adb_misc_mobile_data_title)
+                        )
+                    },
+                    onDismissOutput = { outputs.remove("mobile_data") }
+                )
+            }
+
+            item {
+                MiscActionCard(
+                    id = "bluetooth",
+                    title = stringResource(R.string.adb_misc_bluetooth_title),
+                    description = stringResource(R.string.adb_misc_bluetooth_desc),
+                    icon = Icons.Filled.Bluetooth,
+                    isRunning = runningActions["bluetooth"] == true,
+                    output = outputs["bluetooth"],
+                    onExecute = {
+                        toggleRadio(
+                            "bluetooth",
+                            "bluetooth_on",
+                            bluetoothShell("enable"),
+                            bluetoothShell("disable"),
+                            context.getString(R.string.adb_misc_bluetooth_title)
+                        )
+                    },
+                    onDismissOutput = { outputs.remove("bluetooth") }
+                )
+            }
+
+            item {
+                MiscActionCard(
+                    id = "airplane_mode",
+                    title = stringResource(R.string.adb_misc_airplane_title),
+                    description = stringResource(R.string.adb_misc_airplane_desc),
+                    icon = Icons.Filled.AirplanemodeActive,
+                    isRunning = runningActions["airplane_mode"] == true,
+                    output = outputs["airplane_mode"],
+                    onExecute = {
+                        toggleRadio(
+                            "airplane_mode",
+                            "airplane_mode_on",
+                            CMD_AIRPLANE_ENABLE,
+                            CMD_AIRPLANE_DISABLE,
+                            context.getString(R.string.adb_misc_airplane_title)
+                        )
+                    },
+                    onDismissOutput = { outputs.remove("airplane_mode") }
+                )
+            }
+
+            // -------------------------------------------------------------
             // APP & TASK MANAGEMENT
             // -------------------------------------------------------------
             item {
+                Spacer(Modifier.height(6.dp))
                 SectionHeader(stringResource(R.string.adb_misc_section_app_process))
             }
 

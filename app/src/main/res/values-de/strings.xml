@@ -538,13 +538,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">Sonstiges</string>
-    <string name="adb_misc_tile_desc">Anzeigeeinstellungen, Entwickleranpassungen und Verknüpfungen</string>
+    <string name="adb_misc_tile_desc">Verbindung, Anzeigeeinstellungen, Entwickleranpassungen und Verknüpfungen</string>
+    <string name="adb_misc_section_connectivity">Verbindung</string>
     <string name="adb_misc_section_app_process">App- &amp; Prozessaktionen</string>
     <string name="adb_misc_section_display">Anzeige &amp; Ausrichtung</string>
     <string name="adb_misc_section_system_ui">System-UI &amp; Benachrichtigungen</string>
     <string name="adb_misc_section_dev_tweaks">Entwickler- &amp; UI-Anpassungen</string>
     <string name="adb_misc_section_battery">Akkuemulation</string>
     <string name="adb_misc_section_intent_url">Intent &amp; URL</string>
+
+    <string name="adb_misc_wifi_title">WLAN umschalten</string>
+    <string name="adb_misc_wifi_desc">WLAN des Zielgeräts ein- oder ausschalten. Beim Ausschalten wird die drahtlose Fehlerbehebung getrennt</string>
+    <string name="adb_misc_mobile_data_title">Mobile Daten umschalten</string>
+    <string name="adb_misc_mobile_data_desc">Mobile Daten der SIM des Zielgeräts ein- oder ausschalten</string>
+    <string name="adb_misc_bluetooth_title">Bluetooth umschalten</string>
+    <string name="adb_misc_bluetooth_desc">Bluetooth des Zielgeräts ein- oder ausschalten</string>
+    <string name="adb_misc_airplane_title">Flugmodus umschalten</string>
+    <string name="adb_misc_airplane_desc">Flugmodus ein- oder ausschalten. Beim Einschalten wird die drahtlose Fehlerbehebung getrennt</string>
+    <string name="adb_misc_radio_link_dropped">Befehl gesendet. Die drahtlose Fehlerbehebung wurde möglicherweise getrennt, weil die Verbindung ausging.</string>
 
     <string name="adb_misc_kill_app_title">Vordergrund-App beenden</string>
     <string name="adb_misc_kill_app_desc">Erzwingt das Beenden der aktuell auf dem Zielgerät geöffneten App</string>

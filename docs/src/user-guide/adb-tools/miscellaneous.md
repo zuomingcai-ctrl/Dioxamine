@@ -4,7 +4,18 @@ The **Miscellaneous** suite brings together essential device tweaks, display mod
 
 ---
 
-## 1. App & Process Actions
+## 1. Connectivity
+
+Each action reads the current radio state on the target device and switches it.
+
+- **Toggle Wi-Fi**: Turns the Wi-Fi radio on or off. Turning it off disconnects wireless debugging.
+- **Toggle Mobile Data**: Turns SIM mobile data on or off.
+- **Toggle Bluetooth**: Turns the Bluetooth radio on or off.
+- **Toggle Airplane Mode**: Turns airplane mode on or off. Enabling it disconnects wireless debugging.
+
+---
+
+## 2. App & Process Actions
 
 - **Kill Foreground App**:
   - Automatically queries the active window manager on the target device to find the currently focused foreground package and force-stops it instantly.
@@ -13,7 +24,7 @@ The **Miscellaneous** suite brings together essential device tweaks, display mod
 
 ---
 
-## 2. Display & Orientation
+## 3. Display & Orientation
 
 - **Set Screen Orientation**:
   - Overrides the display orientation to **0° (Portrait)**, **90° (Landscape Right)**, **180° (Inverted Portrait)**, or **270° (Landscape Left)**.
@@ -28,7 +39,7 @@ The **Miscellaneous** suite brings together essential device tweaks, display mod
 
 ---
 
-## 3. System UI & Notifications
+## 4. System UI & Notifications
 
 - **Expand Notifications**:
   - Pulls down the notification shade.
@@ -39,7 +50,7 @@ The **Miscellaneous** suite brings together essential device tweaks, display mod
 
 ---
 
-## 4. Developer & UI Tweaks
+## 5. Developer & UI Tweaks
 
 - **Demo Mode (Clean Status Bar)**:
   - Puts the target device into Android Demo Mode with 100% battery indicator, a clean 12:00 clock, full Wi-Fi/mobile signal bars, and hidden notification icons. Perfect for clean screenshots and recordings.
@@ -52,7 +63,7 @@ The **Miscellaneous** suite brings together essential device tweaks, display mod
 
 ---
 
-## 5. Battery Emulation
+## 6. Battery Emulation
 
 - **Simulate Battery State**:
   - Set custom simulated battery charge percentages (0% to 100%).
@@ -61,7 +72,7 @@ The **Miscellaneous** suite brings together essential device tweaks, display mod
 
 ---
 
-## 6. Intent & Deep Links
+## 7. Intent & Deep Links
 
 - **Open URL / Deep Link**:
   - Launches any HTTP/HTTPS URL, deep link URI, or custom scheme directly in the target device's default web browser or assigned handler application.

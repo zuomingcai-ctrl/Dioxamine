@@ -538,13 +538,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">Varios</string>
-    <string name="adb_misc_tile_desc">Controles de pantalla, ajustes para desarrolladores y accesos directos</string>
+    <string name="adb_misc_tile_desc">Conectividad, controles de pantalla, ajustes para desarrolladores y accesos directos</string>
+    <string name="adb_misc_section_connectivity">Conectividad</string>
     <string name="adb_misc_section_app_process">Acciones de aplicaciones y procesos</string>
     <string name="adb_misc_section_display">Pantalla y orientación</string>
     <string name="adb_misc_section_system_ui">IU del sistema y notificaciones</string>
     <string name="adb_misc_section_dev_tweaks">Ajustes de desarrollo y de la IU</string>
     <string name="adb_misc_section_battery">Simulación de batería</string>
     <string name="adb_misc_section_intent_url">Intent &amp; URL</string>
+
+    <string name="adb_misc_wifi_title">Activar/desactivar Wi-Fi</string>
+    <string name="adb_misc_wifi_desc">Activa o desactiva el Wi-Fi del dispositivo de destino. Al desactivarlo se corta la depuración inalámbrica</string>
+    <string name="adb_misc_mobile_data_title">Activar/desactivar datos móviles</string>
+    <string name="adb_misc_mobile_data_desc">Activa o desactiva los datos móviles de la SIM del dispositivo de destino</string>
+    <string name="adb_misc_bluetooth_title">Activar/desactivar Bluetooth</string>
+    <string name="adb_misc_bluetooth_desc">Activa o desactiva el Bluetooth del dispositivo de destino</string>
+    <string name="adb_misc_airplane_title">Activar/desactivar modo avión</string>
+    <string name="adb_misc_airplane_desc">Activa o desactiva el modo avión. Al activarlo se corta la depuración inalámbrica</string>
+    <string name="adb_misc_radio_link_dropped">Comando enviado. La depuración inalámbrica puede haberse desconectado porque la radio se apagó.</string>
 
     <string name="adb_misc_kill_app_title">Finalizar aplicación en primer plano</string>
     <string name="adb_misc_kill_app_desc">Fuerza la detención de la aplicación que esté abierta en la pantalla del dispositivo de destino</string>

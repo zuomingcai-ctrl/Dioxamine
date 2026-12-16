@@ -543,13 +543,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">Разное</string>
-    <string name="adb_misc_tile_desc">Настройки экрана, твики разработчика и быстрые действия</string>
+    <string name="adb_misc_tile_desc">Сеть, настройки экрана, твики разработчика и быстрые действия</string>
+    <string name="adb_misc_section_connectivity">Подключение</string>
     <string name="adb_misc_section_app_process">Приложения &amp; процессы</string>
     <string name="adb_misc_section_display">Экран &amp; ориентация</string>
     <string name="adb_misc_section_system_ui">Системный UI &amp; уведомления</string>
     <string name="adb_misc_section_dev_tweaks">Твики UI &amp; разработчика</string>
     <string name="adb_misc_section_battery">Эмуляция батареи</string>
     <string name="adb_misc_section_intent_url">Intent &amp; URL</string>
+
+    <string name="adb_misc_wifi_title">Переключить Wi-Fi</string>
+    <string name="adb_misc_wifi_desc">Включает или выключает Wi-Fi на целевом устройстве. Выключение разрывает беспроводную отладку</string>
+    <string name="adb_misc_mobile_data_title">Переключить мобильные данные</string>
+    <string name="adb_misc_mobile_data_desc">Включает или выключает мобильные данные SIM на целевом устройстве</string>
+    <string name="adb_misc_bluetooth_title">Переключить Bluetooth</string>
+    <string name="adb_misc_bluetooth_desc">Включает или выключает Bluetooth на целевом устройстве</string>
+    <string name="adb_misc_airplane_title">Переключить режим полёта</string>
+    <string name="adb_misc_airplane_desc">Включает или выключает режим полёта. Включение разрывает беспроводную отладку</string>
+    <string name="adb_misc_radio_link_dropped">Команда отправлена. Беспроводная отладка могла прерваться, потому что радиомодуль выключился.</string>
 
     <string name="adb_misc_kill_app_title">Завершить активное приложение</string>
     <string name="adb_misc_kill_app_desc">Принудительно останавливает приложение, открытое в данный момент на экране</string>

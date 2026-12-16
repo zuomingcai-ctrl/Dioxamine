@@ -538,13 +538,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">ابزارهای متفرقه</string>
-    <string name="adb_misc_tile_desc">کنترل‌های نمایشگر، تنظیمات توسعه‌دهنده و میان‌برها</string>
+    <string name="adb_misc_tile_desc">اتصال، کنترل‌های نمایشگر، تنظیمات توسعه‌دهنده و میان‌برها</string>
+    <string name="adb_misc_section_connectivity">اتصال</string>
     <string name="adb_misc_section_app_process">اقدامات برنامه و فرایندها</string>
     <string name="adb_misc_section_display">نمایشگر و جهت‌گیری</string>
     <string name="adb_misc_section_system_ui">رابط کاربری سیستم و اعلان‌ها</string>
     <string name="adb_misc_section_dev_tweaks">تنظیمات توسعه‌دهنده و رابط کاربری</string>
     <string name="adb_misc_section_battery">شبیه‌سازی باتری</string>
     <string name="adb_misc_section_intent_url">ارسال Intent و URL</string>
+
+    <string name="adb_misc_wifi_title">تغییر وضعیت Wi-Fi</string>
+    <string name="adb_misc_wifi_desc">روشن یا خاموش کردن Wi-Fi دستگاه مقصد. خاموش کردن آن اشکال‌زدایی بی‌سیم را قطع می‌کند</string>
+    <string name="adb_misc_mobile_data_title">تغییر وضعیت داده سیم‌کارت</string>
+    <string name="adb_misc_mobile_data_desc">روشن یا خاموش کردن داده همراه سیم‌کارت دستگاه مقصد</string>
+    <string name="adb_misc_bluetooth_title">تغییر وضعیت بلوتوث</string>
+    <string name="adb_misc_bluetooth_desc">روشن یا خاموش کردن بلوتوث دستگاه مقصد</string>
+    <string name="adb_misc_airplane_title">تغییر وضعیت حالت هواپیما</string>
+    <string name="adb_misc_airplane_desc">روشن یا خاموش کردن حالت هواپیما. روشن کردن آن اشکال‌زدایی بی‌سیم را قطع می‌کند</string>
+    <string name="adb_misc_radio_link_dropped">دستور ارسال شد. اشکال‌زدایی بی‌سیم ممکن است به دلیل خاموش شدن رادیو قطع شده باشد.</string>
 
     <string name="adb_misc_kill_app_title">بستن اجباری برنامه فعال</string>
     <string name="adb_misc_kill_app_desc">متوقف کردن اجباری برنامه‌ای که هم‌اکنون روی صفحه باز است</string>

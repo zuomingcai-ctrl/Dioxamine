@@ -538,13 +538,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">विविध उपकरण</string>
-    <string name="adb_misc_tile_desc">डिस्प्ले नियंत्रण, डेवलपर ट्वीक्स और शॉर्टकट</string>
+    <string name="adb_misc_tile_desc">कनेक्टिविटी, डिस्प्ले नियंत्रण, डेवलपर ट्वीक्स और शॉर्टकट</string>
+    <string name="adb_misc_section_connectivity">कनेक्टिविटी</string>
     <string name="adb_misc_section_app_process">ऐप और प्रक्रिया क्रियाएं</string>
     <string name="adb_misc_section_display">डिस्प्ले और ओरिएंटेशन</string>
     <string name="adb_misc_section_system_ui">सिस्टम UI और सूचनाएं</string>
     <string name="adb_misc_section_dev_tweaks">डेवलपर और UI ट्वीक्स</string>
     <string name="adb_misc_section_battery">बैटरी सिमुलेशन</string>
     <string name="adb_misc_section_intent_url">इंटेंट और URL</string>
+
+    <string name="adb_misc_wifi_title">Wi-Fi टॉगल करें</string>
+    <string name="adb_misc_wifi_desc">लक्षित डिवाइस का Wi-Fi चालू या बंद करें। बंद करने पर वायरलेस डीबगिंग कट जाती है</string>
+    <string name="adb_misc_mobile_data_title">मोबाइल डेटा टॉगल करें</string>
+    <string name="adb_misc_mobile_data_desc">लक्षित डिवाइस के सिम मोबाइल डेटा को चालू या बंद करें</string>
+    <string name="adb_misc_bluetooth_title">ब्लूटूथ टॉगल करें</string>
+    <string name="adb_misc_bluetooth_desc">लक्षित डिवाइस का ब्लूटूथ चालू या बंद करें</string>
+    <string name="adb_misc_airplane_title">एयरप्लेन मोड टॉगल करें</string>
+    <string name="adb_misc_airplane_desc">एयरप्लेन मोड चालू या बंद करें। चालू करने पर वायरलेस डीबगिंग कट जाती है</string>
+    <string name="adb_misc_radio_link_dropped">कमांड भेज दी गई। रेडियो बंद होने से वायरलेस डीबगिंग कट सकती है।</string>
 
     <string name="adb_misc_kill_app_title">फ़ोरग्राउंड ऐप बंद करें (Kill)</string>
     <string name="adb_misc_kill_app_desc">लक्षित स्क्रीन पर वर्तमान में खुले ऐप को फ़ोर्स स्टॉप करता है</string>

@@ -580,13 +580,24 @@
 
     <!-- ADB Miscellaneous Tools Strings -->
     <string name="adb_misc_tile_title">Miscellaneous</string>
-    <string name="adb_misc_tile_desc">Display controls, developer tweaks, and shortcuts</string>
+    <string name="adb_misc_tile_desc">Connectivity, display controls, developer tweaks, and shortcuts</string>
+    <string name="adb_misc_section_connectivity">Connectivity</string>
     <string name="adb_misc_section_app_process">App &amp; Process Actions</string>
     <string name="adb_misc_section_display">Display &amp; Orientation</string>
     <string name="adb_misc_section_system_ui">System UI &amp; Notifications</string>
     <string name="adb_misc_section_dev_tweaks">Developer &amp; UI Tweaks</string>
     <string name="adb_misc_section_battery">Battery Emulation</string>
     <string name="adb_misc_section_intent_url">Intent &amp; URL</string>
+
+    <string name="adb_misc_wifi_title">Toggle Wi-Fi</string>
+    <string name="adb_misc_wifi_desc">Turn the target device Wi-Fi on or off. Turning it off disconnects wireless debugging</string>
+    <string name="adb_misc_mobile_data_title">Toggle Mobile Data</string>
+    <string name="adb_misc_mobile_data_desc">Turn the target device SIM mobile data on or off</string>
+    <string name="adb_misc_bluetooth_title">Toggle Bluetooth</string>
+    <string name="adb_misc_bluetooth_desc">Turn the target device Bluetooth on or off</string>
+    <string name="adb_misc_airplane_title">Toggle Airplane Mode</string>
+    <string name="adb_misc_airplane_desc">Turn airplane mode on or off. Enabling it disconnects wireless debugging</string>
+    <string name="adb_misc_radio_link_dropped">Command sent. Wireless debugging may have disconnected because the radio turned off.</string>
 
     <string name="adb_misc_kill_app_title">Kill Foreground App</string>
     <string name="adb_misc_kill_app_desc">Force stops whichever app is currently open on the target screen</string>

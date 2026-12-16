@@ -578,13 +578,24 @@
 
     <!-- ADB 杂项工具 -->
     <string name="adb_misc_tile_title">杂项工具</string>
-    <string name="adb_misc_tile_desc">显示控制、开发者调整和快捷操作</string>
+    <string name="adb_misc_tile_desc">连接开关、显示控制、开发者调整和快捷操作</string>
+    <string name="adb_misc_section_connectivity">连接</string>
     <string name="adb_misc_section_app_process">应用和进程操作</string>
     <string name="adb_misc_section_display">显示和方向</string>
     <string name="adb_misc_section_system_ui">系统界面和通知</string>
     <string name="adb_misc_section_dev_tweaks">开发者和界面调整</string>
     <string name="adb_misc_section_battery">电池模拟</string>
     <string name="adb_misc_section_intent_url">Intent 和 URL</string>
+
+    <string name="adb_misc_wifi_title">切换 Wi-Fi</string>
+    <string name="adb_misc_wifi_desc">开启或关闭目标设备的 Wi-Fi。关闭后无线调试会断开</string>
+    <string name="adb_misc_mobile_data_title">切换 SIM 卡数据上网</string>
+    <string name="adb_misc_mobile_data_desc">开启或关闭目标设备的移动数据</string>
+    <string name="adb_misc_bluetooth_title">切换蓝牙</string>
+    <string name="adb_misc_bluetooth_desc">开启或关闭目标设备的蓝牙</string>
+    <string name="adb_misc_airplane_title">切换飞行模式</string>
+    <string name="adb_misc_airplane_desc">开启或关闭飞行模式。开启后无线调试会断开</string>
+    <string name="adb_misc_radio_link_dropped">指令已发送。无线调试可能因网络关闭而断开。</string>
 
     <string name="adb_misc_kill_app_title">终止前台应用</string>
     <string name="adb_misc_kill_app_desc">强制停止目标设备屏幕上当前打开的应用</string>
