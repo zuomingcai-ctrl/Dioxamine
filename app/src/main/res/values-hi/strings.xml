@@ -285,6 +285,8 @@
     <string name="section_display">डिस्प्ले और नियंत्रण</string>
     <string name="display_screen_off_title">स्क्रीन बंद करें</string>
     <string name="display_screen_off_subtitle">मिररिंग के दौरान डिवाइस स्क्रीन बंद रखें</string>
+    <string name="display_stay_awake_title">डिवाइस जगाए रखें</string>
+    <string name="display_stay_awake_subtitle">मिररिंग के दौरान लक्ष्य डिवाइस को सोने से रोकें। बंद करने पर सेटिंग वापस आती है। स्क्रीन बंद के साथ काम करता है।</string>
     <string name="display_floating_nav_title">फ्लोटिंग नेविगेशन बार</string>
     <string name="display_floating_nav_subtitle">स्क्रीन पर बैक, होम और रीसेंट्स बटन दिखाएं</string>
     <string name="display_bind_volume_title">वॉल्यूम बटन अग्रेषित करें</string>
@@ -418,6 +420,7 @@
     <string name="scrcpy_mode_not_supported_desc">स्क्रीन मिररिंग के लिए मानक ADB मोड की आवश्यकता होती है और जब कनेक्टेड डिवाइस %1$s मोड में हो तो यह अनुपलब्ध होता है।</string>
     <string name="scrcpy_server_start_failed">लक्ष्य डिवाइस पर scrcpy सर्वर प्रारंभ करने में विफल। अनुमतियां या डिवाइस संगतता जांचें।</string>
     <string name="scrcpy_server_terminated">लक्ष्य डिवाइस पर scrcpy सर्वर प्रक्रिया अप्रत्याशित रूप से समाप्त हो गई।</string>
+    <string name="scrcpy_control_channel_lost">मिरर नियंत्रण चैनल खो गया। पुनः कनेक्ट हो रहा है…</string>
     <string name="scrcpy_not_supported_camera">कैमरा मोड में समर्थित नहीं है</string>
     <string name="scrcpy_not_supported_audio_only">केवल ऑडियो मोड में समर्थित नहीं है</string>
 

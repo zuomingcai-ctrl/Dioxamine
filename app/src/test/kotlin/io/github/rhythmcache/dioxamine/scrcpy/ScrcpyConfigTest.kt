@@ -99,4 +99,19 @@ class ScrcpyConfigTest {
         assertTrue(args.contains("video=false"))
         assertFalse(args.contains("turn_screen_off=true"))
     }
+
+    @Test
+    fun stayAwake_defaultsTrueAndRoundTripsKotlinx() {
+        assertTrue(ScrcpyConfig().stayAwake)
+        val encoded = mirrorJson.encodeToString(ScrcpyConfig.serializer(), ScrcpyConfig(stayAwake = false))
+        assertFalse(mirrorJson.decodeFromString(ScrcpyConfig.serializer(), encoded).stayAwake)
+        assertTrue(mirrorJson.decodeFromString(ScrcpyConfig.serializer(), "{}").stayAwake)
+    }
+
+    @Test
+    fun stayAwake_notPassedAsServerArg() {
+        val args = ScrcpyConfig(stayAwake = true).toServerArgs()
+        assertFalse(args.contains("stay_awake"))
+        assertFalse(args.contains("stayAwake"))
+    }
 }

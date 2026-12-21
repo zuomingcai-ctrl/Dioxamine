@@ -61,6 +61,8 @@ internal fun BoxScope.MirrorVideoHealth(
     secureKeyboardVisible: Boolean,
     autoHideSecureKeyboard: Boolean,
     onRemoteKeyboardHideSent: () -> Unit,
+    onVideoHealthy: () -> Unit = {},
+    onRequestRemirror: () -> Boolean = { false },
     hintModifier: Modifier = Modifier
 ) {
     var showHint by remember(view, session, secureKeyboardVisible, autoHideSecureKeyboard) { mutableStateOf(false) }
@@ -108,10 +110,25 @@ internal fun BoxScope.MirrorVideoHealth(
             }
             interval = if (blank == true && !showHint) 350L else 1200L
             if (blank == null) continue
-            if (!blank) dismissed = false
-            val action = guard.observe(blank)
-            showHint = action == BlankFrameGuard.Action.SHOW_HINT
-            if (action == BlankFrameGuard.Action.REFRESH) session.sendResetVideo()
+            if (!blank) {
+                dismissed = false
+                showHint = false
+                onVideoHealthy()
+            }
+            when (guard.observe(blank)) {
+                BlankFrameGuard.Action.REFRESH -> {
+                    session.recoverVideo()
+                }
+                BlankFrameGuard.Action.RESTART -> {
+                    if (!onRequestRemirror()) {
+                        showHint = true
+                    }
+                }
+                BlankFrameGuard.Action.SHOW_HINT -> showHint = true
+                BlankFrameGuard.Action.NONE -> {
+                    if (!blank) showHint = false
+                }
+            }
         }
     }
 
@@ -142,7 +159,13 @@ internal fun BoxScope.MirrorVideoHealth(
                             onCleared = { dismissed = true }
                         )
                     } else {
-                        Button(onClick = { session.sendResetVideo() }) { Text(stringResource(R.string.mirror_refresh_video)) }
+                        Button(
+                            onClick = {
+                                if (!session.recoverVideo()) {
+                                    onRequestRemirror()
+                                }
+                            }
+                        ) { Text(stringResource(R.string.mirror_refresh_video)) }
                     }
                 }
             }

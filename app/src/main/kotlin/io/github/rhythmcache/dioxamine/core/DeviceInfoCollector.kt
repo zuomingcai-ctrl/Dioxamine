@@ -57,6 +57,7 @@ object DeviceInfoCollector {
             configInfo.put("controlEnabled", config.controlEnabled)
             configInfo.put("videoSource", config.videoSource)
             configInfo.put("turnScreenOff", config.turnScreenOff)
+            configInfo.put("stayAwake", config.stayAwake)
             configInfo.put("captureOrientation", config.captureOrientation ?: JSONObject.NULL)
             configInfo.put("serverArgs", config.toServerArgs())
             json.put("sessionConfig", configInfo)

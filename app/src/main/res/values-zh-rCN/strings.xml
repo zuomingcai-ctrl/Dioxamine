@@ -31,7 +31,7 @@
     <string name="mirror_secure_keyboard_hint">点击“收起安全键盘”将向被控手机发送一次返回键，并打开本机虚拟键盘。</string>
     <string name="mirror_secure_keyboard_retry_hint">如果安全键盘还在，点击“收起安全键盘”会再发送一次返回键，并打开本机虚拟键盘。</string>
     <string name="mirror_hide_remote_keyboard">收起安全键盘</string>
-    <string name="mirror_blank_hint">暂时没有可见画面。如果手机正在显示受保护的页面，请在手机上完成操作，镜像会自动恢复。</string>
+    <string name="mirror_blank_hint">暂时没有可见画面。若是受保护页面，请在手机上完成操作；否则可点刷新，或稍等片刻（可能会自动重连）。</string>
     <string name="mirror_refresh_video">刷新画面</string>
 
     <!-- 导航标签 -->
@@ -317,6 +317,8 @@
     <string name="section_display">显示和控制</string>
     <string name="display_screen_off_title">关闭屏幕</string>
     <string name="display_screen_off_subtitle">镜像时保持设备屏幕熄灭</string>
+    <string name="display_stay_awake_title">保持被控机唤醒</string>
+    <string name="display_stay_awake_subtitle">镜像期间防止被控机休眠，结束后恢复原设置。可与「关闭屏幕」同时开启。</string>
     <string name="display_floating_nav_title">悬浮导航栏</string>
     <string name="display_floating_nav_subtitle">在屏幕上显示垂直排列的返回、主页和最近任务按钮</string>
     <string name="display_bind_volume_title">转发音量键</string>
@@ -458,6 +460,7 @@
     <string name="scrcpy_mode_not_supported_desc">屏幕镜像需要标准 ADB 模式，连接设备处于 %1$s 模式时不可用。</string>
     <string name="scrcpy_server_start_failed">无法在目标设备上启动 scrcpy 服务。请检查权限或设备兼容性。</string>
     <string name="scrcpy_server_terminated">目标设备上的 scrcpy 服务进程意外终止。</string>
+    <string name="scrcpy_control_channel_lost">镜像控制通道已断开，正在重连…</string>
     <string name="scrcpy_not_supported_camera">相机模式下不支持</string>
     <string name="scrcpy_not_supported_audio_only">仅音频模式下不支持</string>
 

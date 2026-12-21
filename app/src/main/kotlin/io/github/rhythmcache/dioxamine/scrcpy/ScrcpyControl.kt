@@ -44,7 +44,8 @@ class ScrcpyControl(
     private val stream: AdbStream,
     private val videoWidth: () -> Int,
     private val videoHeight: () -> Int,
-    private val onClipboardReceived: ((String) -> Unit)? = null
+    private val onClipboardReceived: ((String) -> Unit)? = null,
+    private val onChannelDead: (() -> Unit)? = null
 ) : VirtualKeyboardController {
     companion object {
         private const val TAG = "SCRCPY_CLIENT"
@@ -97,6 +98,10 @@ class ScrcpyControl(
     // and under normal load this queue drains far faster than it fills.
     private val queue = Channel<ByteArray>(Channel.UNLIMITED)
     private val wireMutex = Mutex()
+    private val channelDead = AtomicBoolean(false)
+    private val shuttingDown = AtomicBoolean(false)
+    val isAlive: Boolean get() = !channelDead.get() && !stream.isClosed && !shuttingDown.get()
+
     private val writerJob = writerScope.launch {
         try {
             for (packet in queue) {
@@ -109,6 +114,14 @@ class ScrcpyControl(
             }
         } catch (e: Exception) {
             AppLogger.e(TAG, "ScrcpyControl writer channel crashed: ${e.message}", e)
+            markDead()
+        }
+    }
+
+    private fun markDead() {
+        if (shuttingDown.get()) return
+        if (channelDead.compareAndSet(false, true)) {
+            runCatching { onChannelDead?.invoke() }
         }
     }
 
@@ -241,6 +254,7 @@ class ScrcpyControl(
      * to flush before cancelling the writer and reader scopes.
      */
     suspend fun close(drainTimeoutMs: Long = 300) {
+        shuttingDown.set(true)
         mouseLoopJob?.cancel()
         keyboardActionChannel.close()
         // Cancel and wait: the stroke's finally{} writes the key release, then exits.
@@ -270,6 +284,7 @@ class ScrcpyControl(
     }
 
     fun closeImmediately() {
+        shuttingDown.set(true)
         mouseLoopJob?.cancel()
         keyboardActionChannel.close()
         runCatching { keyStrokeJob.cancel() }
@@ -701,8 +716,13 @@ class ScrcpyControl(
      * useful to retry.
      */
     private fun sendGuaranteed(bytes: ByteArray) {
+        if (!isAlive) {
+            markDead()
+            return
+        }
         queue.trySend(bytes).onFailure {
             AppLogger.w(TAG, "ScrcpyControl: Failed to send guaranteed command (channel closed).")
+            markDead()
         }
     }
 

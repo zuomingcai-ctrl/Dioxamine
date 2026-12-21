@@ -41,6 +41,7 @@ class ScrcpyViewModel(private val savedState: SavedStateHandle) : ViewModel() {
     var showKeyboard: Boolean by mutableStateOf(false)
 
     @Volatile private var previousTeardownJob: Job? = null
+    @Volatile private var blankAutoRemirrorArmed = true
 
     internal fun open(context: Context, adb: AdbViewModel, profile: MirrorProfile) {
         if (isMirroring) return
@@ -71,10 +72,32 @@ class ScrcpyViewModel(private val savedState: SavedStateHandle) : ViewModel() {
         val session = activeSession
         if (session != null && session.uses(adb.devices[profile.deviceId]?.client)) {
             recovery.resumedLiveSession(SystemClock.elapsedRealtime())
+            session.recoverVideo()
             return
         }
         releaseSession()
         connect(context.applicationContext, adb, profile)
+    }
+
+    fun noteVideoHealthy() {
+        blankAutoRemirrorArmed = true
+    }
+
+    /** Soft remirror while keeping the saved request (fullscreen / toolbar state stay). */
+    fun remirror(context: Context, adb: AdbViewModel) {
+        val profile = request ?: return
+        if (connectionJob?.isActive == true) return
+        errorMessage = null
+        releaseSession()
+        connect(context.applicationContext, adb, profile)
+    }
+
+    /** One automatic remirror per blank streak; re-armed only after a healthy frame. */
+    fun remirrorForBlankVideo(context: Context, adb: AdbViewModel): Boolean {
+        if (!blankAutoRemirrorArmed) return false
+        blankAutoRemirrorArmed = false
+        remirror(context, adb)
+        return true
     }
 
     private fun connect(context: Context, adb: AdbViewModel, profile: MirrorProfile) {
@@ -109,6 +132,7 @@ class ScrcpyViewModel(private val savedState: SavedStateHandle) : ViewModel() {
             if (adb.activeDeviceId != id) adb.setActiveDevice(id)
             val bound = profile.copy(uniqueId = connection.uniqueId)
             rememberRequest(bound)
+            recovery.clearBudget()
             val display = config.videoEnabled && config.videoSource != "camera"
             showFloatingNav = display && config.showFloatingNav
             showTouchpadOverlay = display && config.showTouchpad

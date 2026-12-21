@@ -67,6 +67,8 @@ class ScrcpySession(
     private var videoWidth = 0
     private var videoHeight = 0
 
+    @Volatile private var stayAwakeSnapshot: StayAwakeSnapshot? = null
+
     val isRecording: Boolean get() = recorder?.isRecording == true
 
     companion object {
@@ -136,6 +138,7 @@ class ScrcpySession(
         sessionJob = sessionScope.launch {
             try {
                 awaitPreviousTeardown()
+                applyStayAwakeIfNeeded()
                 runCatching {
                     val killStream = client.open("shell:pkill -f com.genymobile.scrcpy.Server || killall com.genymobile.scrcpy.Server")
                     val buf = ByteArray(128)
@@ -244,6 +247,11 @@ class ScrcpySession(
                         videoHeight = { videoHeight },
                         onClipboardReceived = { text ->
                             handleDeviceClipboard(text)
+                        },
+                        onChannelDead = {
+                            if (!stoppedByUser) {
+                                reportError(context.getString(io.github.rhythmcache.dioxamine.R.string.scrcpy_control_channel_lost))
+                            }
                         }
                     )
 
@@ -362,6 +370,26 @@ class ScrcpySession(
 
     fun sendResetVideo() {
         control?.sendResetVideo()
+    }
+
+    /** Reattach the current surface (if any) and request a fresh IDR. */
+    fun recoverVideo(): Boolean {
+        if (stoppedByUser) return false
+        val ctrl = control
+        if (ctrl == null || !ctrl.isAlive) {
+            if (!stoppedByUser) {
+                reportError(context.getString(io.github.rhythmcache.dioxamine.R.string.scrcpy_control_channel_lost))
+            }
+            return false
+        }
+        synchronized(surfaceLock) {
+            val surface = currentSurface
+            if (surface != null && surface.isValid) {
+                videoDecoder?.attachSurface(surface)
+            }
+        }
+        ctrl.sendResetVideo()
+        return true
     }
 
     fun setSurface(surface: android.view.Surface) {
@@ -639,12 +667,51 @@ class ScrcpySession(
             if (config.turnScreenOff && config.videoEnabled && config.videoSource != "camera") {
                 runCatching { control?.sendSetDisplayPower(true) }
             }
+            runCatching { restoreStayAwakeIfNeeded() }
             runCatching { control?.close() }
             job?.cancel("Session stopped by user")
             job?.join()
             cleanup()
             sessionScope.cancel("Session stopped by user")
         }.also { teardownJob = it }
+    }
+
+    private suspend fun shellUtf8(command: String): String =
+        client.open("shell:$command").use { stream ->
+            stream.readToEnd().toString(Charsets.UTF_8)
+        }
+
+    private suspend fun applyStayAwakeIfNeeded() {
+        if (!StayAwakeCommands.shouldApply(config)) return
+        try {
+            val raw = withTimeoutOrNull(3_000L) {
+                shellUtf8(StayAwakeCommands.READ_STAY_ON)
+            }.orEmpty()
+            stayAwakeSnapshot = StayAwakeCommands.snapshotFromRead(raw)
+            withTimeoutOrNull(3_000L) {
+                shellUtf8(StayAwakeCommands.ENABLE)
+            }
+            AppLogger.i(TAG_CLIENT, "Stay awake enabled for mirror session (previous stay_on=${stayAwakeSnapshot?.stayOnWhilePluggedIn})")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLogger.w(TAG_CLIENT, "Failed to enable stay awake: ${e.message}")
+        }
+    }
+
+    private suspend fun restoreStayAwakeIfNeeded() {
+        val snapshot = stayAwakeSnapshot ?: return
+        stayAwakeSnapshot = null
+        try {
+            withTimeoutOrNull(3_000L) {
+                shellUtf8(StayAwakeCommands.restoreCommand(snapshot))
+            }
+            AppLogger.i(TAG_CLIENT, "Stay awake restored (stay_on=${snapshot.stayOnWhilePluggedIn})")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLogger.w(TAG_CLIENT, "Failed to restore stay awake: ${e.message}")
+        }
     }
 
     private fun cleanup() {

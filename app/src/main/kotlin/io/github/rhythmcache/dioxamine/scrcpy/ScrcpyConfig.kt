@@ -14,6 +14,7 @@ data class ScrcpyConfig(
     val audioSourceExplicit: Boolean = false, // true once the user has manually picked a source
     val audioDup: Boolean = false,
     val turnScreenOff: Boolean = false,
+    val stayAwake: Boolean = true, // Keep target awake for the mirror session, then restore
     val bindVolumeKeys: Boolean = false,
     val controlEnabled: Boolean = true, // Enabled for touch control
     val clipboardSync: Boolean = false, // Bidirectional clipboard sync between host and device
@@ -168,6 +169,7 @@ data class ScrcpyConfig(
         json.put("audioSourceExplicit", audioSourceExplicit)
         json.put("audioDup", audioDup)
         json.put("turnScreenOff", turnScreenOff)
+        json.put("stayAwake", stayAwake)
         json.put("bindVolumeKeys", bindVolumeKeys)
         json.put("controlEnabled", controlEnabled)
         json.put("clipboardSync", clipboardSync)
@@ -208,6 +210,7 @@ data class ScrcpyConfig(
                     audioSourceExplicit = json.optBoolean("audioSourceExplicit", false),
                     audioDup = json.optBoolean("audioDup", false),
                     turnScreenOff = json.optBoolean("turnScreenOff", false),
+                    stayAwake = json.optBoolean("stayAwake", true),
                     bindVolumeKeys = json.optBoolean("bindVolumeKeys", false),
                     controlEnabled = json.optBoolean("controlEnabled", true),
                     clipboardSync = json.optBoolean("clipboardSync", false),

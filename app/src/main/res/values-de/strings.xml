@@ -285,6 +285,8 @@
     <string name="section_display">Anzeige &amp; Steuerung</string>
     <string name="display_screen_off_title">Bildschirm ausschalten</string>
     <string name="display_screen_off_subtitle">Gerätebildschirm während der Spiegelung ausgeschaltet lassen</string>
+    <string name="display_stay_awake_title">Gerät wach halten</string>
+    <string name="display_stay_awake_subtitle">Verhindert, dass das Zielgerät während der Spiegelung in den Ruhezustand geht. Wird beim Stoppen wiederhergestellt. Funktioniert mit „Bildschirm ausschalten“.</string>
     <string name="display_floating_nav_title">Schwebende Navigationsleiste</string>
     <string name="display_floating_nav_subtitle">Vertikale Tasten für Zurück, Home und letzte Apps über dem Bildschirm anzeigen</string>
     <string name="display_bind_volume_title">Lautstärketasten weiterleiten</string>
@@ -418,6 +420,7 @@
     <string name="scrcpy_mode_not_supported_desc">Die Bildschirmspiegelung erfordert den normalen ADB-Modus und ist nicht verfügbar, solange sich das verbundene Gerät im Modus %1$s befindet.</string>
     <string name="scrcpy_server_start_failed">Der scrcpy-Server konnte auf dem Zielgerät nicht gestartet werden. Berechtigungen oder Gerätekompatibilität prüfen.</string>
     <string name="scrcpy_server_terminated">Der scrcpy-Serverprozess auf dem Zielgerät wurde unerwartet beendet.</string>
+    <string name="scrcpy_control_channel_lost">Der Spiegel-Steuerkanal wurde unterbrochen. Verbindung wird wiederhergestellt…</string>
     <string name="scrcpy_not_supported_camera">Im Kameramodus nicht unterstützt</string>
     <string name="scrcpy_not_supported_audio_only">Im reinen Audiomodus nicht unterstützt</string>
 

@@ -585,7 +585,9 @@ fun ScrcpyScreen(
                             onKeyEvent = activeSession::sendKeycode,
                             onTouchEvent = activeSession::sendTouchEvent,
                             onSurfaceCreated = activeSession::startOrAttach,
-                            onSurfaceDestroyed = { activeSession.detachSurface() }
+                            onSurfaceDestroyed = { activeSession.detachSurface() },
+                            onVideoHealthy = { scrcpyVm.noteVideoHealthy() },
+                            onRequestRemirror = { scrcpyVm.remirrorForBlankVideo(context, vm) }
                         )
                     } else {
                         ScrcpyAudioOnlyPlayer(
@@ -2235,6 +2237,33 @@ private fun DisplaySettings(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
+        val stayAwakeEnabled = !isMirroring && isDisplaySupported
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.display_stay_awake_title),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (stayAwakeEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
+            )
+            Text(
+                if (!isDisplaySupported) unsupportedSubtitle else stringResource(R.string.display_stay_awake_subtitle),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (stayAwakeEnabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
+            )
+        }
+        Switch(
+            checked = config.stayAwake && isDisplaySupported,
+            onCheckedChange = { onConfigChange(config.copy(stayAwake = it)) },
+            enabled = stayAwakeEnabled
+        )
+    }
+
+    Spacer(Modifier.height(8.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         val navEnabled = isDisplaySupported
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -2501,7 +2530,9 @@ private fun ScrcpyVideoPlayer(
     onKeyEvent: (action: Int, keyCode: Int) -> Unit,
     onTouchEvent: (action: Int, pointerId: Long, x: Float, y: Float, vw: Int, vh: Int) -> Unit,
     onSurfaceCreated: (SurfaceHolder) -> Unit,
-    onSurfaceDestroyed: () -> Unit = {}
+    onSurfaceDestroyed: () -> Unit = {},
+    onVideoHealthy: () -> Unit = {},
+    onRequestRemirror: () -> Boolean = { false }
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -2832,6 +2863,8 @@ private fun ScrcpyVideoPlayer(
                     onRemoteKeyboardHideSent()
                     keyboardActivation++
                 },
+                onVideoHealthy = onVideoHealthy,
+                onRequestRemirror = onRequestRemirror,
                 hintModifier = if (isFullScreen) Modifier.imePadding() else Modifier
             )
         }

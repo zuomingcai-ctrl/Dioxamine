@@ -285,6 +285,8 @@
     <string name="section_display">Pantalla y controles</string>
     <string name="display_screen_off_title">Apagar pantalla</string>
     <string name="display_screen_off_subtitle">Mantiene apagada la pantalla del dispositivo durante la duplicación</string>
+    <string name="display_stay_awake_title">Mantener el dispositivo despierto</string>
+    <string name="display_stay_awake_subtitle">Evita que el dispositivo se suspenda durante la duplicación. Se restaura al detener. Compatible con Apagar pantalla.</string>
     <string name="display_floating_nav_title">Barra de navegación flotante</string>
     <string name="display_floating_nav_subtitle">Muestra en vertical los botones Atrás, Inicio y Recientes sobre la pantalla</string>
     <string name="display_bind_volume_title">Redirigir botones de volumen</string>
@@ -418,6 +420,7 @@
     <string name="scrcpy_mode_not_supported_desc">La duplicación de pantalla requiere el modo ADB estándar y no está disponible mientras el dispositivo conectado esté en modo %1$s.</string>
     <string name="scrcpy_server_start_failed">No se ha podido iniciar el servidor de scrcpy en el dispositivo de destino. Comprueba los permisos o la compatibilidad del dispositivo.</string>
     <string name="scrcpy_server_terminated">El proceso del servidor de scrcpy ha finalizado de forma inesperada en el dispositivo de destino.</string>
+    <string name="scrcpy_control_channel_lost">Se ha perdido el canal de control del espejo. Reconectando…</string>
     <string name="scrcpy_not_supported_camera">No disponible en el modo cámara</string>
     <string name="scrcpy_not_supported_audio_only">No disponible en el modo solo audio</string>
 

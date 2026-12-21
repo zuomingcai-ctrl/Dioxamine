@@ -49,11 +49,13 @@ internal fun List<MirrorProfile>.replaceProfile(oldId: String?, profile: MirrorP
 }
 
 // Keep the user's request across a background failure. A transport error may
-// also arrive just after resume; permit one restart, never a retry loop.
+// also arrive just after resume; permit one resume-window restart plus one
+// mid-session restart while foreground, never a retry loop.
 internal class MirrorRecovery {
     enum class Action { DEFER, RESTART, REPORT }
 
     private var deadline = 0L
+    private var midSessionRestarts = 0
 
     fun resumedLiveSession(now: Long) {
         deadline = now + 5000
@@ -63,12 +65,20 @@ internal class MirrorRecovery {
         deadline = 0L
     }
 
+    fun clearBudget() {
+        midSessionRestarts = 0
+    }
+
     fun failure(foreground: Boolean, now: Long): Action {
-        val retry = now < deadline
+        val resumeRetry = now < deadline
         reset()
         return when {
             !foreground -> Action.DEFER
-            retry -> Action.RESTART
+            resumeRetry -> Action.RESTART
+            midSessionRestarts < 1 -> {
+                midSessionRestarts++
+                Action.RESTART
+            }
             else -> Action.REPORT
         }
     }

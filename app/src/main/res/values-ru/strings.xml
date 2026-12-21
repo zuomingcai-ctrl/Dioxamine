@@ -287,6 +287,8 @@
     <string name="section_display">Экран &amp; управление</string>
     <string name="display_screen_off_title">Выключить экран</string>
     <string name="display_screen_off_subtitle">Отключать экран устройства во время трансляции</string>
+    <string name="display_stay_awake_title">Не давать устройству засыпать</string>
+    <string name="display_stay_awake_subtitle">Не даёт целевому устройству заснуть во время трансляции. Восстанавливается при остановке. Совместимо с «Выключить экран».</string>
     <string name="display_floating_nav_title">Плавающая панель навигации</string>
     <string name="display_floating_nav_subtitle">Отображать вертикальные кнопки «Назад», «Домой» и «Недавние» поверх экрана</string>
     <string name="display_bind_volume_title">Пробрасывать кнопки громкости</string>
@@ -423,6 +425,7 @@
     <string name="scrcpy_mode_not_supported_desc">Трансляция экрана требует стандартного режима ADB и недоступна, пока устройство находится в режиме %1$s.</string>
     <string name="scrcpy_server_start_failed">Не удалось запустить сервер scrcpy на целевом устройстве. Проверьте разрешения или совместимость.</string>
     <string name="scrcpy_server_terminated">Процесс сервера scrcpy неожиданно завершился на целевом устройстве.</string>
+    <string name="scrcpy_control_channel_lost">Канал управления зеркалом потерян. Переподключение…</string>
     <string name="scrcpy_not_supported_camera">Не поддерживается в режиме камеры</string>
     <string name="scrcpy_not_supported_audio_only">Не поддерживается в режиме только аудио</string>
 

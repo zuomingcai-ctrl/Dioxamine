@@ -60,9 +60,18 @@ class MirrorProfileTest {
         assertEquals(MirrorRecovery.Action.DEFER, recovery.failure(foreground = false, now = 1000))
         recovery.resumedLiveSession(2000)
         assertEquals(MirrorRecovery.Action.RESTART, recovery.failure(foreground = true, now = 2100))
-        assertEquals(MirrorRecovery.Action.REPORT, recovery.failure(foreground = true, now = 2200))
+        assertEquals(MirrorRecovery.Action.RESTART, recovery.failure(foreground = true, now = 2200))
+        assertEquals(MirrorRecovery.Action.REPORT, recovery.failure(foreground = true, now = 2300))
         recovery.resumedLiveSession(3000)
         assertEquals(MirrorRecovery.Action.REPORT, recovery.failure(foreground = true, now = 9000))
+    }
+
+    @Test fun midSessionRestartBudgetClearsAfterSuccessfulConnect() {
+        val recovery = MirrorRecovery()
+        assertEquals(MirrorRecovery.Action.RESTART, recovery.failure(foreground = true, now = 1000))
+        assertEquals(MirrorRecovery.Action.REPORT, recovery.failure(foreground = true, now = 1100))
+        recovery.clearBudget()
+        assertEquals(MirrorRecovery.Action.RESTART, recovery.failure(foreground = true, now = 1200))
     }
 
     @Test fun passwordTypesIgnoreFlagsButExcludeOrdinaryEditors() {

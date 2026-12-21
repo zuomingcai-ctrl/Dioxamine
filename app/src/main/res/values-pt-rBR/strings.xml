@@ -285,6 +285,8 @@
     <string name="section_display">Tela &amp; controles</string>
     <string name="display_screen_off_title">Desligar a tela</string>
     <string name="display_screen_off_subtitle">Mantenha a tela do dispositivo escura durante o espelhamento</string>
+    <string name="display_stay_awake_title">Manter o dispositivo acordado</string>
+    <string name="display_stay_awake_subtitle">Impede que o dispositivo entre em suspensão durante o espelhamento. Restaurado ao parar. Funciona com Desligar a tela.</string>
     <string name="display_floating_nav_title">Barra de navegação flutuante</string>
     <string name="display_floating_nav_subtitle">Mostrar botões verticais Voltar, Início e Recentes na tela</string>
     <string name="display_bind_volume_title">Encaminhar botões de volume</string>
@@ -425,6 +427,7 @@
     <string name="scrcpy_mode_not_supported_desc">O espelhamento de tela requer o modo ADB padrão e não está disponível enquanto o dispositivo conectado estiver no modo %1$s.</string>
     <string name="scrcpy_server_start_failed">O servidor Scrcpy falhou ao iniciar no dispositivo de destino. Verifique as permissões ou a compatibilidade do dispositivo.</string>
     <string name="scrcpy_server_terminated">O processo do servidor Scrcpy foi encerrado inesperadamente no dispositivo de destino.</string>
+    <string name="scrcpy_control_channel_lost">O canal de controle do espelhamento foi perdido. Reconectando…</string>
     <string name="scrcpy_not_supported_camera">Não suportado no modo câmera</string>
     <string name="scrcpy_not_supported_audio_only">Não suportado no modo somente áudio</string>
 

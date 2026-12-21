@@ -285,6 +285,8 @@
     <string name="section_display">نمایشگر و کنترل‌ها</string>
     <string name="display_screen_off_title">خاموش کردن صفحه دستگاه</string>
     <string name="display_screen_off_subtitle">خاموش نگه‌داشتن صفحه دستگاه در حین آینه‌کردن</string>
+    <string name="display_stay_awake_title">بیدار نگه‌داشتن دستگاه</string>
+    <string name="display_stay_awake_subtitle">جلوگیری از به خواب رفتن دستگاه هدف در حین آینه‌کردن. پس از توقف بازگردانی می‌شود. با خاموش کردن صفحه سازگار است.</string>
     <string name="display_floating_nav_title">نوار ناوبری شناور</string>
     <string name="display_floating_nav_subtitle">نمایش دکمه‌های عمودی بازگشت، خانه و برنامه‌های اخیر روی صفحه</string>
     <string name="display_bind_volume_title">هدایت کلیدهای صدا</string>
@@ -418,6 +420,7 @@
     <string name="scrcpy_mode_not_supported_desc">آینه‌کردن صفحه به حالت استاندارد ADB نیاز دارد و در وضعیت %1$s دستگاه قابل استفاده نیست.</string>
     <string name="scrcpy_server_start_failed">راه‌اندازی سرور scrcpy در دستگاه مقصد ناموفق بود. دسترسی‌ها یا سازگاری دستگاه را بررسی کنید.</string>
     <string name="scrcpy_server_terminated">فرایند سرور scrcpy در دستگاه مقصد به‌طور غیرمنتظره متوقف شد.</string>
+    <string name="scrcpy_control_channel_lost">کانال کنترل آینه قطع شد. در حال اتصال مجدد…</string>
     <string name="scrcpy_not_supported_camera">در حالت دوربین پشتیبانی نمی‌شود</string>
     <string name="scrcpy_not_supported_audio_only">در حالت فقط صوتی پشتیبانی نمی‌شود</string>
 

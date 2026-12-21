@@ -13,15 +13,16 @@ class BlankFrameGuardTest {
         }
     }
 
-    @Test fun refreshesOnceThenShowsHintUntilPictureReturns() {
+    @Test fun refreshesThenHintsThenAsksToRemirror() {
         val guard = BlankFrameGuard()
-        repeat(2) {
-            assertEquals(Action.NONE, guard.observe(true))
-            assertEquals(Action.REFRESH, guard.observe(true))
-            assertEquals(Action.NONE, guard.observe(true))
-            repeat(20) { assertEquals(Action.SHOW_HINT, guard.observe(true)) }
-            assertEquals(Action.NONE, guard.observe(false))
-        }
+        assertEquals(Action.NONE, guard.observe(true))
+        assertEquals(Action.REFRESH, guard.observe(true))
+        assertEquals(Action.NONE, guard.observe(true))
+        assertEquals(Action.SHOW_HINT, guard.observe(true))
+        assertEquals(Action.SHOW_HINT, guard.observe(true))
+        assertEquals(Action.RESTART, guard.observe(true))
+        assertEquals(Action.SHOW_HINT, guard.observe(true))
+        assertEquals(Action.NONE, guard.observe(false))
     }
 
     @Test fun successfulRefreshNeverShowsHint() {
@@ -30,6 +31,15 @@ class BlankFrameGuardTest {
         assertEquals(Action.REFRESH, guard.observe(true))
         assertEquals(Action.NONE, guard.observe(false))
         assertEquals(Action.NONE, guard.observe(true))
+    }
+
+    @Test fun remirrorCanFireAgainAfterPictureReturns() {
+        val guard = BlankFrameGuard()
+        repeat(5) { guard.observe(true) }
+        assertEquals(Action.RESTART, guard.observe(true))
+        assertEquals(Action.NONE, guard.observe(false))
+        assertEquals(Action.NONE, guard.observe(true))
+        assertEquals(Action.REFRESH, guard.observe(true))
     }
 
     @Test fun anyBrightColorChannelCountsAsVisible() {
