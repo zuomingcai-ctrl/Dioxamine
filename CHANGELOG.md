@@ -2,6 +2,21 @@
 
 All notable changes to Dioxamine are documented in this file.
 
+## [0.0.7] (Version Code: 10007)
+
+### Scrcpy & Screen Mirroring
+- Mirror a saved phone from the home screen
+- Reorder saved devices by dragging a row
+- Rotate the control phone for a landscape mirror
+- Keep the virtual keyboard open when a password field is focused again
+- Hide the secure keyboard only after the virtual keyboard exists
+
+### ADB Tools
+- Toggle Wi-Fi, mobile data, Bluetooth, and airplane mode
+
+### CI
+- Install Android API 37 in GitHub Actions and make fork builds and releases more reliable
+
 ## [0.0.6] (Version Code: 10006)
 
 ### Scrcpy & Screen Mirroring

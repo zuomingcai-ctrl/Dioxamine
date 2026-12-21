@@ -1,0 +1,7 @@
+- Scrcpy: mirror a saved phone from the home screen
+- Scrcpy: reorder saved devices by dragging a row
+- Scrcpy: rotate the control phone for a landscape mirror
+- Scrcpy: keep the virtual keyboard open when a password field is focused again
+- Scrcpy: hide the secure keyboard only after the virtual keyboard exists
+- ADB: toggle Wi-Fi, mobile data, Bluetooth, and airplane mode
+- CI: install Android API 37 and make fork builds and releases more reliable

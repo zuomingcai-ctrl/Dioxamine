@@ -37,8 +37,8 @@ android {
         applicationId = "io.github.rhythmcache.dioxamine"
         minSdk = 24
         targetSdk = 36
-        versionCode = 10006
-        versionName = "0.0.6"
+        versionCode = 10007
+        versionName = "0.0.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables {
