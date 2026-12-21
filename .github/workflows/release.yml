@@ -1,12 +1,15 @@
 name: Release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Commit SHA (or tag) to checkout and build'
+        description: "Commit SHA, branch, or tag to checkout and build"
         required: true
-        default: ''
+        default: "main"
 
 env:
   NDK_VERSION: "29.0.14206865"
@@ -17,11 +20,22 @@ jobs:
     outputs:
       version_name: ${{ steps.extract.outputs.version_name }}
       version_code: ${{ steps.extract.outputs.version_code }}
+      git_ref: ${{ steps.extract.outputs.git_ref }}
 
     steps:
+      - name: Resolve git ref
+        id: ref
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "git_ref=${{ inputs.ref }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "git_ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ steps.ref.outputs.git_ref }}
 
       - name: Extract version
         id: extract
@@ -35,15 +49,16 @@ jobs:
 
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "git_ref=${{ steps.ref.outputs.git_ref }}" >> "$GITHUB_OUTPUT"
 
   build:
     needs: extract-version
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.extract-version.outputs.git_ref }}
           submodules: recursive
 
       - name: Set up JDK 17
@@ -53,20 +68,32 @@ jobs:
           java-version: "17"
           cache: gradle
 
-          
       - name: Install SDK components and NDK
         run: |
+          set -euo pipefail
           SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;${NDK_VERSION}"
-          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"   
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-36" \
+            "platforms;android-37.0" \
+            "build-tools;36.0.0" \
+            "build-tools;37.0.0" \
+            "ndk;${NDK_VERSION}"
+          if [ ! -e "$ANDROID_SDK_ROOT/platforms/android-37" ] && [ -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+            ln -s android-37.0 "$ANDROID_SDK_ROOT/platforms/android-37"
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
 
-      
       - name: Decode release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 secret is required to publish a signed release."
+            exit 1
+          fi
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
 
       - name: Grant execute permission
@@ -130,14 +157,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.extract-version.outputs.git_ref }}
 
       - uses: actions/download-artifact@v4
         with:
           name: app-release-apk
           path: release-apk
 
-      - name: Create and push tag
+      - name: Create tag if needed
         env:
           VERSION: ${{ needs.extract-version.outputs.version_name }}
         run: |
@@ -145,11 +172,14 @@ jobs:
 
           TAG="v$VERSION"
 
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          git tag -f "$TAG"
-          git push -f origin "$TAG"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
 
           echo "TAG=$TAG" >> "$GITHUB_ENV"
 
@@ -182,3 +212,4 @@ jobs:
           body: ${{ steps.changelog.outputs.body }}
           files: |
             release-apk/*.apk
+          fail_on_unmatched_files: true
