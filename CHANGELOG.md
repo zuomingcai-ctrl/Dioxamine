@@ -2,6 +2,12 @@
 
 All notable changes to Dioxamine are documented in this file.
 
+## [0.0.8] (Version Code: 10008)
+
+### Scrcpy & Screen Mirroring
+- Keep the target device awake during mirroring, then restore the previous setting when mirroring stops
+- Recover a dead mirror session instead of leaving the stream stuck
+
 ## [0.0.7] (Version Code: 10007)
 
 ### Scrcpy & Screen Mirroring

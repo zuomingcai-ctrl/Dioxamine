@@ -1,0 +1,2 @@
+- Scrcpy: keep the target device awake during mirroring and restore the previous setting when mirroring stops
+- Scrcpy: recover a dead mirror session instead of leaving the stream stuck
