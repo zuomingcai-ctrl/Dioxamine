@@ -43,6 +43,7 @@ import io.github.rhythmcache.dioxamine.core.AppLogger
 import io.github.rhythmcache.dioxamine.core.Constants
 import io.github.rhythmcache.dioxamine.core.FileUtils
 import io.github.rhythmcache.dioxamine.core.executeShell
+import io.github.rhythmcache.dioxamine.core.executeShellResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -611,6 +612,21 @@ fun PackageManagerScreen(
                     items(filteredApps, key = { it.packageName }) { app ->
                         AppTileItem(
                             app = app,
+                            onLaunch = {
+                                if (client == null || activeConn == null) return@AppTileItem
+                                if (!isSafePackageName(app.packageName)) {
+                                    Toast.makeText(context, context.getString(R.string.pkg_manager_launch_failed, app.label), Toast.LENGTH_SHORT).show()
+                                    return@AppTileItem
+                                }
+                                coroutineScope.launch(Dispatchers.IO) {
+                                    val result = client.executeShellResult(launchAppCommand(app.packageName), activeConn.supportsShellV2)
+                                    val success = result.isSuccess && launchAppSucceeded(result.output)
+                                    withContext(Dispatchers.Main) {
+                                        val msgRes = if (success) R.string.pkg_manager_launch_success else R.string.pkg_manager_launch_failed
+                                        Toast.makeText(context, context.getString(msgRes, app.label), Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            },
                             onEnableDisable = {
                                 if (client == null || activeConn == null) return@AppTileItem
                                 coroutineScope.launch(Dispatchers.IO) {
@@ -744,6 +760,7 @@ fun PackageManagerScreen(
 @Composable
 fun AppTileItem(
     app: AppPackageItem,
+    onLaunch: () -> Unit,
     onEnableDisable: () -> Unit,
     onForceStop: () -> Unit,
     onPull: () -> Unit,
@@ -865,6 +882,14 @@ fun AppTileItem(
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false }
                 ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.pkg_manager_action_launch)) },
+                        onClick = {
+                            menuExpanded = false
+                            onLaunch()
+                        },
+                        leadingIcon = { Icon(Icons.Default.PlayArrow, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+                    )
                     DropdownMenuItem(
                         text = { Text(if (app.isEnabled) stringResource(R.string.pkg_manager_action_disable) else stringResource(R.string.pkg_manager_action_enable)) },
                         onClick = {

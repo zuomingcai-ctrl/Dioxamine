@@ -20,16 +20,17 @@ import androidx.compose.ui.unit.dp
 import io.github.rhythmcache.dioxamine.R
 import io.github.rhythmcache.dioxamine.adb.AdbViewModel
 import io.github.rhythmcache.dioxamine.adb.builtin.AdbActionTile
+import io.github.rhythmcache.dioxamine.adb.builtin.setTargetDisplayPower
 import io.github.rhythmcache.dioxamine.core.executeShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private data class AdbRebootOption(
     val icon: ImageVector,
     val titleRes: Int,
     val descriptionRes: Int,
-    val shellCommand: String,
+    val shellCommand: String = "",
+    val displayPowerOn: Boolean? = null,
 )
 
 private val rebootOptions = listOf(
@@ -56,6 +57,30 @@ private val rebootOptions = listOf(
         titleRes = R.string.adb_reboot_fastboot_title,
         descriptionRes = R.string.adb_reboot_fastboot_desc,
         shellCommand = "reboot fastboot",
+    ),
+    AdbRebootOption(
+        icon = Icons.Filled.Bedtime,
+        titleRes = R.string.adb_reboot_standby_title,
+        descriptionRes = R.string.adb_reboot_standby_desc,
+        shellCommand = "cmd power sleep || input keyevent 223",
+    ),
+    AdbRebootOption(
+        icon = Icons.Filled.LightMode,
+        titleRes = R.string.adb_reboot_wakeup_title,
+        descriptionRes = R.string.adb_reboot_wakeup_desc,
+        shellCommand = "cmd power wakeup || input keyevent 224",
+    ),
+    AdbRebootOption(
+        icon = Icons.Filled.VisibilityOff,
+        titleRes = R.string.adb_reboot_screen_off_title,
+        descriptionRes = R.string.adb_reboot_screen_off_desc,
+        displayPowerOn = false,
+    ),
+    AdbRebootOption(
+        icon = Icons.Filled.Visibility,
+        titleRes = R.string.adb_reboot_screen_on_title,
+        descriptionRes = R.string.adb_reboot_screen_on_desc,
+        displayPowerOn = true,
     ),
     AdbRebootOption(
         icon = Icons.Filled.PowerSettingsNew,
@@ -119,7 +144,17 @@ fun RebootScreen(
                     Toast.makeText(context, context.getString(R.string.adb_reboot_executing, titleText), Toast.LENGTH_SHORT).show()
                     coroutineScope.launch(Dispatchers.IO) {
                         runCatching {
-                            targetClient.executeShell(option.shellCommand, targetConn.supportsShellV2)
+                            val displayPowerOn = option.displayPowerOn
+                            if (displayPowerOn != null) {
+                                setTargetDisplayPower(
+                                    context,
+                                    targetClient,
+                                    displayPowerOn,
+                                    targetConn.supportsShellV2,
+                                )
+                            } else {
+                                targetClient.executeShell(option.shellCommand, targetConn.supportsShellV2)
+                            }
                         }
                     }
                 }

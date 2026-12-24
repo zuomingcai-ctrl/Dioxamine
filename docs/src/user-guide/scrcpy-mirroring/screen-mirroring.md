@@ -24,6 +24,7 @@ While mirroring is active, you can interact directly with the video feed:
   - **Recents**: Opens recent / multitasking apps.
 - **Volume Buttons**: When the **Bind Volume Keys** option is enabled, pressing the physical volume up/down buttons on your host phone sends volume adjustments directly to the target device.
 - **Turn Screen Off**: When enabled, the target device display will remain dark while mirroring is active, saving battery on the target device while allowing you to control it remotely.
+- **Keep Device Awake**: When enabled, the target stays awake during mirroring even if it is not charging. The previous screen timeout is restored when mirroring stops.
 
 ---
 

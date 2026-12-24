@@ -459,6 +459,7 @@
     <string name="pkg_manager_action_disable">غیرفعال کردن برنامه</string>
     <string name="pkg_manager_action_pull">استخراج فایل نصبی (Pull APK)</string>
     <string name="pkg_manager_action_uninstall">حذف نصب برنامه</string>
+    <string name="pkg_manager_action_launch">اجرای برنامه</string>
     <string name="pkg_manager_action_force_stop">توقف اجباری</string>
     <string name="pkg_manager_action_permissions">اعطای مجوزها</string>
     <string name="pkg_manager_action_info">اطلاعات برنامه</string>
@@ -471,6 +472,8 @@
     <string name="pkg_manager_btn_grant">اعطا</string>
     <string name="pkg_manager_perm_granted">مجوز %1$s اعطا شد</string>
     <string name="pkg_manager_perm_failed">ناموفق: %1$s</string>
+    <string name="pkg_manager_launch_success">%1$s اجرا شد</string>
+    <string name="pkg_manager_launch_failed">اجرای %1$s ناموفق بود</string>
     <string name="pkg_manager_force_stop_success">توقف اجباری %1$s انجام شد</string>
     <string name="pkg_manager_install_apks">نصب APKها</string>
     <string name="pkg_manager_installing">در حال نصب بسته روی دستگاه…</string>
@@ -513,7 +516,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">گزینه‌های راه‌اندازی مجدد</string>
-    <string name="adb_reboot_tile_desc">راه‌اندازی مجدد به سیستم، بوت‌لودر، ریکاوری، فست‌بوت یا خاموش کردن</string>
+    <string name="adb_reboot_tile_desc">راه‌اندازی مجدد، آماده‌باش، بیدار کردن، خاموش یا روشن کردن صفحه، یا خاموش کردن دستگاه</string>
     <string name="adb_reboot_system_title">راه‌اندازی مجدد به سیستم</string>
     <string name="adb_reboot_system_desc">راه‌اندازی معمولی به سیستم‌عامل اندروید</string>
     <string name="adb_reboot_bootloader_title">راه‌اندازی مجدد به بوت‌لودر</string>
@@ -522,6 +525,14 @@
     <string name="adb_reboot_recovery_desc">راه‌اندازی مجدد به حالت ریکاوری (Recovery)</string>
     <string name="adb_reboot_fastboot_title">راه‌اندازی مجدد به فست‌بوت (fastbootd)</string>
     <string name="adb_reboot_fastboot_desc">راه‌اندازی مجدد به fastbootd (فست‌بوت در محیط کاربر)</string>
+    <string name="adb_reboot_standby_title">آماده‌باش</string>
+    <string name="adb_reboot_standby_desc">فشار کوتاه: دستگاه به خواب می‌رود تا بعداً سریع بیدار شود</string>
+    <string name="adb_reboot_wakeup_title">روشن کردن</string>
+    <string name="adb_reboot_wakeup_desc">دستگاه را از حالت آماده‌باش بیدار کنید، مانند فشار کوتاه دکمه پاور</string>
+    <string name="adb_reboot_screen_off_title">خاموش کردن صفحه</string>
+    <string name="adb_reboot_screen_off_desc">فقط پنل نمایش خاموش می‌شود. برنامه‌ها و سیستم به کار ادامه می‌دهند</string>
+    <string name="adb_reboot_screen_on_title">روشن کردن صفحه</string>
+    <string name="adb_reboot_screen_on_desc">پس از خاموش شدن صفحه، پنل را دوباره روشن کنید</string>
     <string name="adb_reboot_shutdown_title">خاموش کردن</string>
     <string name="adb_reboot_shutdown_desc">خاموش کردن دستگاه</string>
     <string name="adb_reboot_executing">در حال اجرای %1$s…</string>
@@ -578,7 +589,13 @@
     <string name="adb_misc_size_current">فعلی: %1$s</string>
     <string name="adb_misc_size_placeholder">مثلاً 1080x2400</string>
     <string name="adb_misc_stay_awake_title">روشن نگه‌داشتن صفحه (Stay Awake)</string>
-    <string name="adb_misc_stay_awake_desc">جلوگیری از به خواب رفتن صفحه دستگاه هنگام اتصال USB</string>
+    <string name="adb_misc_stay_awake_desc">صفحه دستگاه مقصد را حتی بدون شارژ بیدار نگه دارید</string>
+    <string name="adb_misc_screen_off_title">خاموش کردن صفحه</string>
+    <string name="adb_misc_screen_off_desc">فقط پنل نمایش خاموش می‌شود. دستگاه بیدار می‌ماند و برنامه‌ها ادامه می‌دهند</string>
+    <string name="adb_misc_screen_off_success">صفحه خاموش شد. دستگاه همچنان در حال کار است.</string>
+    <string name="adb_misc_screen_on_title">روشن کردن صفحه</string>
+    <string name="adb_misc_screen_on_desc">پس از خاموش شدن صفحه، پنل را دوباره روشن کنید</string>
+    <string name="adb_misc_screen_on_success">صفحه روشن شد.</string>
 
     <string name="adb_misc_expand_notifs_title">باز کردن نوار اعلان‌ها</string>
     <string name="adb_misc_expand_notifs_desc">پایین کشیدن منوی اعلان‌ها</string>
@@ -623,9 +640,11 @@
     <string name="adb_misc_resolution_height">ارتفاع</string>
     <string name="adb_misc_resolution_invalid">لطفاً ابعاد معتبری بین ۲۴۰ تا ۱۰۰۰۰ وارد کنید</string>
     <string name="adb_misc_dialog_stay_awake_title">روشن نگه‌داشتن صفحه</string>
-    <string name="adb_misc_dialog_stay_awake_msg">انتخاب کنید که آیا صفحه دستگاه هنگام اتصال به USB همیشه روشن بماند یا خیر.</string>
+    <string name="adb_misc_dialog_stay_awake_msg">صفحه را حتی وقتی دستگاه شارژ نمی‌شود روشن نگه دارید. با غیرفعال‌سازی زمان خاموشی قبلی بازمی‌گردد.</string>
     <string name="adb_misc_btn_stay_awake_enable">فعال‌سازی (روشن بماند)</string>
     <string name="adb_misc_btn_stay_awake_disable">غیرفعال‌سازی</string>
+    <string name="adb_misc_stay_awake_enabled_success">صفحه بیدار می‌ماند، حتی اگر دستگاه شارژ نشود.</string>
+    <string name="adb_misc_stay_awake_disabled_success">زمان خاموشی قبلی صفحه بازگردانده شد.</string>
     <string name="adb_misc_dialog_demo_mode_title">حالت دمو (نوار وضعیت مرتب)</string>
     <string name="adb_misc_dialog_demo_mode_msg">تنظیم آیکون‌های نوار وضعیت روی باتری ۱۰۰٪، ساعت ۱۲:۰۰ و آنتن کامل، یا بازگرداندن نوار وضعیت به حالت عادی.</string>
     <string name="adb_misc_btn_demo_mode_enter">ورود به حالت دمو</string>

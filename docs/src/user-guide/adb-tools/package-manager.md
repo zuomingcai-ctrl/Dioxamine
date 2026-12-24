@@ -39,22 +39,25 @@ Each application card in the list displays:
 
 Tap the three-dots menu on any app tile to perform actions:
 
-### 1. Enable / Disable (Freeze) App
+### 1. Launch App
+- Starts the selected application on the target device. On Android TV it prefers the leanback launcher activity, then falls back to a normal launcher activity.
+
+### 2. Enable / Disable (Freeze) App
 - Toggle the package between Enabled and Disabled states (`pm disable-user` / `pm enable`).
 - Useful for freezing manufacturer bloatware without root access. Disabled apps cannot run in the background or consume battery.
 
-### 2. Force Stop App
+### 3. Force Stop App
 - Instantly terminates all running background and foreground processes of the selected application (`am force-stop`).
 
-### 3. Pull App (Extract APK to Local Phone)
+### 4. Pull App (Extract APK to Local Phone)
 - Tap **Pull APK** to export the installed application from the target device to your host phone storage.
 - **Single APK Apps**: Extracted directly as a standalone `.apk` file.
 - **Split APK Bundle Apps**: Dioxamine automatically pulls the master APK and all architecture/language/density split APKs, assembling them into a standard `.apks` bundle archive with a generated `toc.json` manifest.
 
-### 4. Uninstall App
+### 5. Uninstall App
 - Opens a confirmation dialog and completely removes the application package from the target device (`pm uninstall`).
 
-### 5. App Info
+### 6. App Info
 - Opens a detailed dialog showing package paths, version code, target SDK level, and provides a button to launch the App Details page in the target device's Settings menu.
 
 ---

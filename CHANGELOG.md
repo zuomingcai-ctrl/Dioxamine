@@ -2,6 +2,17 @@
 
 All notable changes to Dioxamine are documented in this file.
 
+## [0.0.9] (Version Code: 10009)
+
+### ADB Tools
+- Added standby and power-on actions to the reboot menu, matching a short press of the power key
+- Added launch app in Package Manager
+- Added turn screen off and turn screen on, which blank or restore the display panel while the device stays awake
+- Keep Screen Awake now works even when the target device is not charging
+
+### Scrcpy & Screen Mirroring
+- Keep the target device awake during mirroring even when it is not charging, then restore the previous setting when mirroring stops
+
 ## [0.0.8] (Version Code: 10008)
 
 ### Scrcpy & Screen Mirroring

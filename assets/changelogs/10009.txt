@@ -1,0 +1,5 @@
+- ADB: added standby and power-on actions to the reboot menu
+- ADB: added launch app in Package Manager
+- ADB: added turn screen off and turn screen on, separate from standby
+- ADB: Keep Screen Awake now works even when the target device is not charging
+- Scrcpy: keep the target device awake during mirroring even when it is not charging, then restore the previous setting when mirroring stops

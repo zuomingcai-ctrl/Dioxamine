@@ -1,5 +1,6 @@
 package io.github.rhythmcache.dioxamine.adb.builtin.misc
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import io.github.rhythmcache.dioxamine.R
 import io.github.rhythmcache.dioxamine.adb.AdbViewModel
 import io.github.rhythmcache.dioxamine.adb.builtin.AdbActionTile
+import io.github.rhythmcache.dioxamine.adb.builtin.setTargetDisplayPower
 import io.github.rhythmcache.dioxamine.core.DeviceTransport
 import io.github.rhythmcache.dioxamine.core.executeShell
 import io.github.rhythmcache.dioxamine.core.executeShellResult
@@ -208,6 +210,71 @@ fun MiscScreen(
                 withContext(Dispatchers.Main) {
                     outputs[id] = TileOutput("Error: ${e.message}", isError = true)
                     runningActions[id] = false
+                }
+            }
+        }
+    }
+
+    fun applyStayAwake(enable: Boolean) {
+        val targetClient = client
+        if (targetClient == null) {
+            Toast.makeText(context, context.getString(R.string.adb_misc_not_connected), Toast.LENGTH_SHORT).show()
+            return
+        }
+        val deviceId = vm.activeDeviceId ?: "default"
+        val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val timeoutKey = "misc_stay_awake_timeout_$deviceId"
+        val pluggedKey = "misc_stay_awake_plugged_$deviceId"
+        val activeKey = "misc_stay_awake_active_$deviceId"
+        runningActions["stay_awake"] = true
+        scope.launch(Dispatchers.IO) {
+            runCatching {
+                val result = if (enable) {
+                    if (!prefs.getBoolean(activeKey, false)) {
+                        val raw = targetClient.executeShell(MiscStayAwake.READ, supportsShellV2)
+                        val snapshot = MiscStayAwake.snapshotFromRead(raw)
+                        prefs.edit()
+                            .putString(timeoutKey, snapshot.screenOffTimeout)
+                            .putString(pluggedKey, snapshot.stayOnWhilePluggedIn)
+                            .putBoolean(activeKey, true)
+                            .apply()
+                    }
+                    targetClient.executeShellResult(MiscStayAwake.ENABLE, supportsShellV2)
+                } else {
+                    val snapshot = MiscStayAwakeSnapshot(
+                        screenOffTimeout = prefs.getString(timeoutKey, MiscStayAwake.DEFAULT_TIMEOUT_MS)
+                            ?: MiscStayAwake.DEFAULT_TIMEOUT_MS,
+                        stayOnWhilePluggedIn = prefs.getString(pluggedKey, "0") ?: "0",
+                    )
+                    val restoreResult = targetClient.executeShellResult(
+                        MiscStayAwake.restoreCommand(snapshot),
+                        supportsShellV2,
+                    )
+                    prefs.edit()
+                        .remove(timeoutKey)
+                        .remove(pluggedKey)
+                        .putBoolean(activeKey, false)
+                        .apply()
+                    restoreResult
+                }
+                withContext(Dispatchers.Main) {
+                    outputs["stay_awake"] = TileOutput(
+                        if (result.isSuccess) {
+                            context.getString(
+                                if (enable) R.string.adb_misc_stay_awake_enabled_success
+                                else R.string.adb_misc_stay_awake_disabled_success
+                            )
+                        } else {
+                            result.output
+                        },
+                        isError = !result.isSuccess,
+                    )
+                    runningActions["stay_awake"] = false
+                }
+            }.onFailure { e ->
+                withContext(Dispatchers.Main) {
+                    outputs["stay_awake"] = TileOutput("Error: ${e.message}", isError = true)
+                    runningActions["stay_awake"] = false
                 }
             }
         }
@@ -610,6 +677,66 @@ fun MiscScreen(
                     output = outputs["stay_awake"],
                     onExecute = { activeDialog = MiscDialogType.STAY_AWAKE },
                     onDismissOutput = { outputs.remove("stay_awake") }
+                )
+            }
+
+            item {
+                MiscActionCard(
+                    id = "screen_off",
+                    title = stringResource(R.string.adb_misc_screen_off_title),
+                    description = stringResource(R.string.adb_misc_screen_off_desc),
+                    icon = Icons.Filled.VisibilityOff,
+                    isRunning = runningActions["screen_off"] == true,
+                    output = outputs["screen_off"],
+                    onExecute = {
+                        val targetClient = client
+                        if (targetClient == null) {
+                            Toast.makeText(context, context.getString(R.string.adb_misc_not_connected), Toast.LENGTH_SHORT).show()
+                        } else {
+                            runningActions["screen_off"] = true
+                            scope.launch(Dispatchers.IO) {
+                                val result = setTargetDisplayPower(context, targetClient, false, supportsShellV2)
+                                withContext(Dispatchers.Main) {
+                                    outputs["screen_off"] = TileOutput(
+                                        if (result.isSuccess) context.getString(R.string.adb_misc_screen_off_success) else result.output,
+                                        isError = !result.isSuccess,
+                                    )
+                                    runningActions["screen_off"] = false
+                                }
+                            }
+                        }
+                    },
+                    onDismissOutput = { outputs.remove("screen_off") }
+                )
+            }
+
+            item {
+                MiscActionCard(
+                    id = "screen_on",
+                    title = stringResource(R.string.adb_misc_screen_on_title),
+                    description = stringResource(R.string.adb_misc_screen_on_desc),
+                    icon = Icons.Filled.LightMode,
+                    isRunning = runningActions["screen_on"] == true,
+                    output = outputs["screen_on"],
+                    onExecute = {
+                        val targetClient = client
+                        if (targetClient == null) {
+                            Toast.makeText(context, context.getString(R.string.adb_misc_not_connected), Toast.LENGTH_SHORT).show()
+                        } else {
+                            runningActions["screen_on"] = true
+                            scope.launch(Dispatchers.IO) {
+                                val result = setTargetDisplayPower(context, targetClient, true, supportsShellV2)
+                                withContext(Dispatchers.Main) {
+                                    outputs["screen_on"] = TileOutput(
+                                        if (result.isSuccess) context.getString(R.string.adb_misc_screen_on_success) else result.output,
+                                        isError = !result.isSuccess,
+                                    )
+                                    runningActions["screen_on"] = false
+                                }
+                            }
+                        }
+                    },
+                    onDismissOutput = { outputs.remove("screen_on") }
                 )
             }
 
@@ -1043,9 +1170,7 @@ fun MiscScreen(
                     Button(
                         onClick = {
                             activeDialog = MiscDialogType.NONE
-                            executeAction("stay_awake", "svc power stayon true || settings put global stay_on_while_plugged_in 7") {
-                                "Screen will stay awake while connected to USB."
-                            }
+                            applyStayAwake(true)
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -1056,9 +1181,7 @@ fun MiscScreen(
                     OutlinedButton(
                         onClick = {
                             activeDialog = MiscDialogType.NONE
-                            executeAction("stay_awake", "svc power stayon false || settings put global stay_on_while_plugged_in 0") {
-                                "Normal screen timeout restored."
-                            }
+                            applyStayAwake(false)
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {

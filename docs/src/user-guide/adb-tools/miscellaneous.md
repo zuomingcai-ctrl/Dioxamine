@@ -35,7 +35,11 @@ Each action reads the current radio state on the target device and switches it.
 - **Screen Resolution**:
   - Queries active screen dimensions and lets you apply custom Width × Height resolutions or reset to device defaults (`wm size reset`).
 - **Keep Screen Awake (Stay Awake)**:
-  - Forces the target device's display to remain awake while connected over USB.
+  - Keeps the target screen awake even when the device is not charging. Disable restores the previous screen-off timeout.
+- **Turn Screen Off**:
+  - Turns off the display panel only. The device stays fully awake and apps keep running. This is different from standby.
+- **Turn Screen On**:
+  - Turns the display panel back on after it was turned off.
 
 ---
 

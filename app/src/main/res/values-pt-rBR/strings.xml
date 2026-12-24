@@ -466,6 +466,7 @@
     <string name="pkg_manager_action_disable">Desativar aplicativo</string>
     <string name="pkg_manager_action_pull">Extrair aplicativo (Extrair APK)</string>
     <string name="pkg_manager_action_uninstall">Desinstalar aplicativo</string>
+    <string name="pkg_manager_action_launch">Abrir app</string>
     <string name="pkg_manager_action_force_stop">Forçar parada</string>
     <string name="pkg_manager_action_permissions">Conceder permissões</string>
     <string name="pkg_manager_action_info">Informações do aplicativo</string>
@@ -478,6 +479,8 @@
     <string name="pkg_manager_btn_grant">Conceder</string>
     <string name="pkg_manager_perm_granted">Concedido %1$s</string>
     <string name="pkg_manager_perm_failed">Falha: %1$s</string>
+    <string name="pkg_manager_launch_success">%1$s aberto</string>
+    <string name="pkg_manager_launch_failed">Falha ao abrir %1$s</string>
     <string name="pkg_manager_force_stop_success">%1$s força parada</string>
     <string name="pkg_manager_install_apks">Instale APKs</string>
     <string name="pkg_manager_installing">Instalando pacote no dispositivo…</string>
@@ -520,7 +523,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">Opções de reinicialização</string>
-    <string name="adb_reboot_tile_desc">Reinicie no sistema, bootloader, recuperação ou Fastboot, ou desligue o dispositivo</string>
+    <string name="adb_reboot_tile_desc">Reinicie, coloque em espera, acorde, desligue ou ligue a tela, ou desligue o dispositivo</string>
     <string name="adb_reboot_system_title">Reiniciar o sistema</string>
     <string name="adb_reboot_system_desc">Reinicie normalmente no Android</string>
     <string name="adb_reboot_bootloader_title">Reiniciar no bootloader</string>
@@ -529,6 +532,14 @@
     <string name="adb_reboot_recovery_desc">Reinicie no modo de recuperação</string>
     <string name="adb_reboot_fastboot_title">Reiniciar no Fastboot</string>
     <string name="adb_reboot_fastboot_desc">Reinicie no fastbootd (Fastboot no espaço do usuário)</string>
+    <string name="adb_reboot_standby_title">Espera</string>
+    <string name="adb_reboot_standby_desc">Toque curto: coloca o dispositivo em espera para acordar rapidamente</string>
+    <string name="adb_reboot_wakeup_title">Ligar</string>
+    <string name="adb_reboot_wakeup_desc">Acorda o dispositivo da espera, como um toque curto no botão de energia</string>
+    <string name="adb_reboot_screen_off_title">Desligar tela</string>
+    <string name="adb_reboot_screen_off_desc">Desliga só o painel. Os apps e o sistema continuam em execução</string>
+    <string name="adb_reboot_screen_on_title">Ligar tela</string>
+    <string name="adb_reboot_screen_on_desc">Liga o painel de novo depois que ele foi desligado</string>
     <string name="adb_reboot_shutdown_title">Desligar</string>
     <string name="adb_reboot_shutdown_desc">Desligue o dispositivo</string>
     <string name="adb_reboot_executing">Executando %1$s…</string>
@@ -585,7 +596,13 @@
     <string name="adb_misc_size_current">Atual: %1$s</string>
     <string name="adb_misc_size_placeholder">por exemplo 1080x2400</string>
     <string name="adb_misc_stay_awake_title">Manter a tela sempre ativa</string>
-    <string name="adb_misc_stay_awake_desc">Impedir que a tela do dispositivo de destino hiberne enquanto USB estiver conectado</string>
+    <string name="adb_misc_stay_awake_desc">Manter a tela do dispositivo de destino ativa mesmo sem carregar</string>
+    <string name="adb_misc_screen_off_title">Desligar tela</string>
+    <string name="adb_misc_screen_off_desc">Desliga só o painel. O dispositivo continua acordado e os apps seguem em execução</string>
+    <string name="adb_misc_screen_off_success">Tela desligada. O dispositivo continua em execução.</string>
+    <string name="adb_misc_screen_on_title">Ligar tela</string>
+    <string name="adb_misc_screen_on_desc">Liga o painel de novo depois que ele foi desligado</string>
+    <string name="adb_misc_screen_on_success">Tela ligada.</string>
 
     <string name="adb_misc_expand_notifs_title">Expandir notificações</string>
     <string name="adb_misc_expand_notifs_desc">Abre a aba de notificações</string>
@@ -630,9 +647,11 @@
     <string name="adb_misc_resolution_height">Altura</string>
     <string name="adb_misc_resolution_invalid">Insira dimensões válidas entre 240 e 10.000</string>
     <string name="adb_misc_dialog_stay_awake_title">Manter a tela ativa</string>
-    <string name="adb_misc_dialog_stay_awake_msg">Escolha se deseja forçar a tela do dispositivo a permanecer ligada enquanto estiver conectado ao USB.</string>
+    <string name="adb_misc_dialog_stay_awake_msg">Mantenha a tela ligada mesmo sem carregar. Ao desativar, o tempo limite anterior é restaurado.</string>
     <string name="adb_misc_btn_stay_awake_enable">Ativar (ficar acordado)</string>
     <string name="adb_misc_btn_stay_awake_disable">Desativar</string>
+    <string name="adb_misc_stay_awake_enabled_success">A tela permanecerá ativa, mesmo sem carregar.</string>
+    <string name="adb_misc_stay_awake_disabled_success">O tempo limite anterior da tela foi restaurado.</string>
     <string name="adb_misc_dialog_demo_mode_title">Modo de demonstração (barra de status limpa)</string>
     <string name="adb_misc_dialog_demo_mode_msg">Defina os ícones da barra de status para 100% de bateria, 12h e sinal completo ou restaure a barra de status normal.</string>
     <string name="adb_misc_btn_demo_mode_enter">Entre no modo de demonstração</string>

@@ -459,6 +459,7 @@
     <string name="pkg_manager_action_disable">Desactivar aplicación</string>
     <string name="pkg_manager_action_pull">Descargar aplicación (extraer APK)</string>
     <string name="pkg_manager_action_uninstall">Desinstalar aplicación</string>
+    <string name="pkg_manager_action_launch">Abrir aplicación</string>
     <string name="pkg_manager_action_force_stop">Forzar detención</string>
     <string name="pkg_manager_action_permissions">Conceder permisos</string>
     <string name="pkg_manager_action_info">Información de la aplicación</string>
@@ -471,6 +472,8 @@
     <string name="pkg_manager_btn_grant">Conceder</string>
     <string name="pkg_manager_perm_granted">Permiso concedido: %1$s</string>
     <string name="pkg_manager_perm_failed">Error: %1$s</string>
+    <string name="pkg_manager_launch_success">Se ha abierto %1$s</string>
+    <string name="pkg_manager_launch_failed">No se pudo abrir %1$s</string>
     <string name="pkg_manager_force_stop_success">Se ha forzado la detención de %1$s</string>
     <string name="pkg_manager_install_apks">Instalar APK</string>
     <string name="pkg_manager_installing">Instalando paquete en el dispositivo…</string>
@@ -513,7 +516,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">Opciones de reinicio</string>
-    <string name="adb_reboot_tile_desc">Reinicia en el sistema, el bootloader, el modo recovery o fastboot, o apaga el dispositivo</string>
+    <string name="adb_reboot_tile_desc">Reinicia, pon en espera, enciende, apaga o enciende la pantalla, o apaga el dispositivo</string>
     <string name="adb_reboot_system_title">Reiniciar sistema</string>
     <string name="adb_reboot_system_desc">Reinicio normal en Android</string>
     <string name="adb_reboot_bootloader_title">Reiniciar en el bootloader</string>
@@ -522,6 +525,14 @@
     <string name="adb_reboot_recovery_desc">Reinicia en el modo recovery</string>
     <string name="adb_reboot_fastboot_title">Reiniciar en Fastboot</string>
     <string name="adb_reboot_fastboot_desc">Reinicia en fastbootd (fastboot en el espacio de usuario)</string>
+    <string name="adb_reboot_standby_title">Espera</string>
+    <string name="adb_reboot_standby_desc">Pulsación corta: pone el dispositivo en espera para que pueda despertar rápido</string>
+    <string name="adb_reboot_wakeup_title">Encender</string>
+    <string name="adb_reboot_wakeup_desc">Despierta el dispositivo desde el modo de espera, como una pulsación corta</string>
+    <string name="adb_reboot_screen_off_title">Apagar pantalla</string>
+    <string name="adb_reboot_screen_off_desc">Apaga solo el panel. Las apps y el sistema siguen en marcha</string>
+    <string name="adb_reboot_screen_on_title">Encender pantalla</string>
+    <string name="adb_reboot_screen_on_desc">Vuelve a encender el panel después de haberlo apagado</string>
     <string name="adb_reboot_shutdown_title">Apagar</string>
     <string name="adb_reboot_shutdown_desc">Apaga el dispositivo</string>
     <string name="adb_reboot_executing">Ejecutando %1$s…</string>
@@ -578,7 +589,13 @@
     <string name="adb_misc_size_current">Actual: %1$s</string>
     <string name="adb_misc_size_placeholder">p. ej., 1080x2400</string>
     <string name="adb_misc_stay_awake_title">Pantalla siempre activa</string>
-    <string name="adb_misc_stay_awake_desc">Evita que la pantalla del dispositivo de destino se apague mientras está conectado por USB</string>
+    <string name="adb_misc_stay_awake_desc">Mantén la pantalla del dispositivo de destino activa aunque no esté cargando</string>
+    <string name="adb_misc_screen_off_title">Apagar pantalla</string>
+    <string name="adb_misc_screen_off_desc">Apaga solo el panel. El dispositivo sigue despierto y las apps siguen en marcha</string>
+    <string name="adb_misc_screen_off_success">Pantalla apagada. El dispositivo sigue en marcha.</string>
+    <string name="adb_misc_screen_on_title">Encender pantalla</string>
+    <string name="adb_misc_screen_on_desc">Vuelve a encender el panel después de haberlo apagado</string>
+    <string name="adb_misc_screen_on_success">Pantalla encendida.</string>
 
     <string name="adb_misc_expand_notifs_title">Desplegar notificaciones</string>
     <string name="adb_misc_expand_notifs_desc">Despliega el panel de notificaciones</string>
@@ -623,9 +640,11 @@
     <string name="adb_misc_resolution_height">Alto</string>
     <string name="adb_misc_resolution_invalid">Introduce unas dimensiones válidas entre 240 y 10000</string>
     <string name="adb_misc_dialog_stay_awake_title">Mantener pantalla encendida</string>
-    <string name="adb_misc_dialog_stay_awake_msg">Elige si quieres forzar que la pantalla del dispositivo permanezca encendida mientras está conectado por USB.</string>
+    <string name="adb_misc_dialog_stay_awake_msg">Mantén la pantalla encendida aunque el dispositivo no esté cargando. Al desactivar se restaura el tiempo de espera anterior.</string>
     <string name="adb_misc_btn_stay_awake_enable">Activar</string>
     <string name="adb_misc_btn_stay_awake_disable">Desactivar</string>
+    <string name="adb_misc_stay_awake_enabled_success">La pantalla permanecerá activa, también sin carga.</string>
+    <string name="adb_misc_stay_awake_disabled_success">Se restauró el tiempo de espera anterior de la pantalla.</string>
     <string name="adb_misc_dialog_demo_mode_title">Modo demostración (barra de estado limpia)</string>
     <string name="adb_misc_dialog_demo_mode_msg">Configura la barra de estado con la batería al 100 %, el reloj a las 12:00 y la señal completa, o restaura la barra de estado normal.</string>
     <string name="adb_misc_btn_demo_mode_enter">Activar modo demostración</string>

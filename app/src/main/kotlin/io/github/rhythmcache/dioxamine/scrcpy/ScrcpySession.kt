@@ -691,7 +691,10 @@ class ScrcpySession(
             withTimeoutOrNull(3_000L) {
                 shellUtf8(StayAwakeCommands.ENABLE)
             }
-            AppLogger.i(TAG_CLIENT, "Stay awake enabled for mirror session (previous stay_on=${stayAwakeSnapshot?.stayOnWhilePluggedIn})")
+            AppLogger.i(
+                TAG_CLIENT,
+                "Stay awake enabled for mirror session (previous timeout=${stayAwakeSnapshot?.screenOffTimeout}, stay_on=${stayAwakeSnapshot?.stayOnWhilePluggedIn})",
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -706,7 +709,10 @@ class ScrcpySession(
             withTimeoutOrNull(3_000L) {
                 shellUtf8(StayAwakeCommands.restoreCommand(snapshot))
             }
-            AppLogger.i(TAG_CLIENT, "Stay awake restored (stay_on=${snapshot.stayOnWhilePluggedIn})")
+            AppLogger.i(
+                TAG_CLIENT,
+                "Stay awake restored (timeout=${snapshot.screenOffTimeout}, stay_on=${snapshot.stayOnWhilePluggedIn})",
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

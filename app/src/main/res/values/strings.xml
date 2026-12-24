@@ -501,6 +501,7 @@
     <string name="pkg_manager_action_disable">Disable app</string>
     <string name="pkg_manager_action_pull">Pull app (Extract APK)</string>
     <string name="pkg_manager_action_uninstall">Uninstall app</string>
+    <string name="pkg_manager_action_launch">Launch app</string>
     <string name="pkg_manager_action_force_stop">Force stop</string>
     <string name="pkg_manager_action_permissions">Grant permissions</string>
     <string name="pkg_manager_action_info">App info</string>
@@ -513,6 +514,8 @@
     <string name="pkg_manager_btn_grant">Grant</string>
     <string name="pkg_manager_perm_granted">Granted %1$s</string>
     <string name="pkg_manager_perm_failed">Failed: %1$s</string>
+    <string name="pkg_manager_launch_success">%1$s launched</string>
+    <string name="pkg_manager_launch_failed">Failed to launch %1$s</string>
     <string name="pkg_manager_force_stop_success">%1$s force stopped</string>
     <string name="pkg_manager_install_apks">Install APKs</string>
     <string name="pkg_manager_installing">Installing package on device…</string>
@@ -555,7 +558,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">Reboot Options</string>
-    <string name="adb_reboot_tile_desc">Reboot to system, bootloader, recovery, fastboot, or power off</string>
+    <string name="adb_reboot_tile_desc">Reboot, standby, wake, turn the screen off or on, or power off</string>
     <string name="adb_reboot_system_title">Reboot System</string>
     <string name="adb_reboot_system_desc">Normal reboot into the Android OS</string>
     <string name="adb_reboot_bootloader_title">Reboot to Bootloader</string>
@@ -564,6 +567,14 @@
     <string name="adb_reboot_recovery_desc">Reboot into recovery mode</string>
     <string name="adb_reboot_fastboot_title">Reboot to Fastboot</string>
     <string name="adb_reboot_fastboot_desc">Reboot into fastbootd (userspace fastboot)</string>
+    <string name="adb_reboot_standby_title">Standby</string>
+    <string name="adb_reboot_standby_desc">Short-press standby: put the device to sleep so it can wake quickly</string>
+    <string name="adb_reboot_wakeup_title">Power On</string>
+    <string name="adb_reboot_wakeup_desc">Wake the device from standby, like a short press of the power key</string>
+    <string name="adb_reboot_screen_off_title">Turn Screen Off</string>
+    <string name="adb_reboot_screen_off_desc">Turn off the display panel only. Apps and the system keep running</string>
+    <string name="adb_reboot_screen_on_title">Turn Screen On</string>
+    <string name="adb_reboot_screen_on_desc">Turn the display panel back on after it was turned off</string>
     <string name="adb_reboot_shutdown_title">Shutdown</string>
     <string name="adb_reboot_shutdown_desc">Power off the device</string>
     <string name="adb_reboot_executing">Executing %1$s…</string>
@@ -620,7 +631,13 @@
     <string name="adb_misc_size_current">Current: %1$s</string>
     <string name="adb_misc_size_placeholder">e.g. 1080x2400</string>
     <string name="adb_misc_stay_awake_title">Keep Screen Awake (Stay Awake)</string>
-    <string name="adb_misc_stay_awake_desc">Prevent target device screen from sleeping while USB connected</string>
+    <string name="adb_misc_stay_awake_desc">Keep the target screen awake even when the device is not charging</string>
+    <string name="adb_misc_screen_off_title">Turn Screen Off</string>
+    <string name="adb_misc_screen_off_desc">Turn off the display panel only. The device stays awake and apps keep running</string>
+    <string name="adb_misc_screen_off_success">Display panel turned off. The device is still running.</string>
+    <string name="adb_misc_screen_on_title">Turn Screen On</string>
+    <string name="adb_misc_screen_on_desc">Turn the display panel back on after it was turned off</string>
+    <string name="adb_misc_screen_on_success">Display panel turned on.</string>
 
     <string name="adb_misc_expand_notifs_title">Expand Notifications</string>
     <string name="adb_misc_expand_notifs_desc">Pulls down the notification shade</string>
@@ -665,9 +682,11 @@
     <string name="adb_misc_resolution_height">Height</string>
     <string name="adb_misc_resolution_invalid">Please enter valid dimensions between 240 and 10000</string>
     <string name="adb_misc_dialog_stay_awake_title">Keep Screen Awake</string>
-    <string name="adb_misc_dialog_stay_awake_msg">Choose whether to force the device screen to stay on while connected to USB.</string>
+    <string name="adb_misc_dialog_stay_awake_msg">Keep the screen on even when the device is not charging. Disable restores the previous timeout.</string>
     <string name="adb_misc_btn_stay_awake_enable">Enable (Stay Awake)</string>
     <string name="adb_misc_btn_stay_awake_disable">Disable</string>
+    <string name="adb_misc_stay_awake_enabled_success">Screen will stay awake, including when the device is not charging.</string>
+    <string name="adb_misc_stay_awake_disabled_success">Previous screen timeout restored.</string>
     <string name="adb_misc_dialog_demo_mode_title">Demo Mode (Clean Status Bar)</string>
     <string name="adb_misc_dialog_demo_mode_msg">Set status bar icons to 100% battery, 12:00 clock, and full signal, or restore normal status bar.</string>
     <string name="adb_misc_btn_demo_mode_enter">Enter Demo Mode</string>

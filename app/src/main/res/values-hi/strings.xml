@@ -459,6 +459,7 @@
     <string name="pkg_manager_action_disable">ऐप अक्षम करें</string>
     <string name="pkg_manager_action_pull">ऐप निकालें (APK एक्सट्रैक्ट करें)</string>
     <string name="pkg_manager_action_uninstall">ऐप अनइंस्टॉल करें</string>
+    <string name="pkg_manager_action_launch">ऐप लॉन्च करें</string>
     <string name="pkg_manager_action_force_stop">फ़ोर्स स्टॉप करें</string>
     <string name="pkg_manager_action_permissions">अनुमतियां प्रदान करें</string>
     <string name="pkg_manager_action_info">ऐप जानकारी</string>
@@ -471,6 +472,8 @@
     <string name="pkg_manager_btn_grant">प्रदान करें</string>
     <string name="pkg_manager_perm_granted">%1$s प्रदान की गई</string>
     <string name="pkg_manager_perm_failed">विफल: %1$s</string>
+    <string name="pkg_manager_launch_success">%1$s लॉन्च हो गया</string>
+    <string name="pkg_manager_launch_failed">%1$s लॉन्च नहीं हो सका</string>
     <string name="pkg_manager_force_stop_success">%1$s फ़ोर्स स्टॉप हो गया</string>
     <string name="pkg_manager_install_apks">APKs इंस्टॉल करें</string>
     <string name="pkg_manager_installing">डिवाइस पर पैकेज इंस्टॉल हो रहा है…</string>
@@ -513,7 +516,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">रीबूट विकल्प</string>
-    <string name="adb_reboot_tile_desc">सिस्टम, बूटलोडर, रिकवरी, फास्टबूट में रीबूट करें या पावर ऑफ करें</string>
+    <string name="adb_reboot_tile_desc">रीबूट करें, स्टैंडबाय, जगाएँ, स्क्रीन बंद या चालू करें, या पावर ऑफ करें</string>
     <string name="adb_reboot_system_title">सिस्टम रीबूट करें</string>
     <string name="adb_reboot_system_desc">Android OS में सामान्य रीबूट</string>
     <string name="adb_reboot_bootloader_title">बूटलोडर में रीबूट करें</string>
@@ -522,6 +525,14 @@
     <string name="adb_reboot_recovery_desc">रिकवरी मोड में रीबूट करें</string>
     <string name="adb_reboot_fastboot_title">फास्टबूट में रीबूट करें</string>
     <string name="adb_reboot_fastboot_desc">fastbootd (यूज़रस्पेस फास्टबूट) में रीबूट करें</string>
+    <string name="adb_reboot_standby_title">स्टैंडबाय</string>
+    <string name="adb_reboot_standby_desc">छोटा दबाव: डिवाइस को स्लीप में डालें ताकि वह जल्दी जाग सके</string>
+    <string name="adb_reboot_wakeup_title">चालू करें</string>
+    <string name="adb_reboot_wakeup_desc">स्टैंडबाय से डिवाइस जगाएँ, जैसे पावर बटन का छोटा दबाव</string>
+    <string name="adb_reboot_screen_off_title">स्क्रीन बंद करें</string>
+    <string name="adb_reboot_screen_off_desc">केवल डिस्प्ले पैनल बंद करें। ऐप और सिस्टम चलते रहते हैं</string>
+    <string name="adb_reboot_screen_on_title">स्क्रीन चालू करें</string>
+    <string name="adb_reboot_screen_on_desc">स्क्रीन बंद करने के बाद पैनल फिर से चालू करें</string>
     <string name="adb_reboot_shutdown_title">शटडाउन करें</string>
     <string name="adb_reboot_shutdown_desc">डिवाइस को पावर ऑफ करें</string>
     <string name="adb_reboot_executing">%1$s निष्पादित किया जा रहा है…</string>
@@ -578,7 +589,13 @@
     <string name="adb_misc_size_current">वर्तमान: %1$s</string>
     <string name="adb_misc_size_placeholder">उदा. 1080x2400</string>
     <string name="adb_misc_stay_awake_title">स्क्रीन सक्रिय रखें (Stay Awake)</string>
-    <string name="adb_misc_stay_awake_desc">USB कनेक्ट होने के दौरान लक्षित डिवाइस स्क्रीन को सोने से रोकें</string>
+    <string name="adb_misc_stay_awake_desc">चार्ज न होने पर भी लक्षित डिवाइस की स्क्रीन जगाए रखें</string>
+    <string name="adb_misc_screen_off_title">स्क्रीन बंद करें</string>
+    <string name="adb_misc_screen_off_desc">केवल डिस्प्ले पैनल बंद करें। डिवाइस जागा रहता है और ऐप चलते रहते हैं</string>
+    <string name="adb_misc_screen_off_success">स्क्रीन बंद हो गई। डिवाइस अभी भी चल रहा है।</string>
+    <string name="adb_misc_screen_on_title">स्क्रीन चालू करें</string>
+    <string name="adb_misc_screen_on_desc">स्क्रीन बंद करने के बाद पैनल फिर से चालू करें</string>
+    <string name="adb_misc_screen_on_success">स्क्रीन चालू हो गई।</string>
 
     <string name="adb_misc_expand_notifs_title">सूचनाएं खोलें</string>
     <string name="adb_misc_expand_notifs_desc">नोटिफिकेशन शेड को नीचे खींचता है</string>
@@ -623,9 +640,11 @@
     <string name="adb_misc_resolution_height">ऊंचाई</string>
     <string name="adb_misc_resolution_invalid">कृपया 240 और 10000 के बीच मान्य आयाम दर्ज करें</string>
     <string name="adb_misc_dialog_stay_awake_title">स्क्रीन सक्रिय रखें</string>
-    <string name="adb_misc_dialog_stay_awake_msg">चुनें कि क्या USB से कनेक्ट रहने पर डिवाइस स्क्रीन को चालू रहने के लिए बाध्य करना है।</string>
+    <string name="adb_misc_dialog_stay_awake_msg">डिवाइस चार्ज न हो तब भी स्क्रीन चालू रखें। बंद करने पर पिछला टाइमआउट वापस आ जाएगा।</string>
     <string name="adb_misc_btn_stay_awake_enable">सक्षम करें (Stay Awake)</string>
     <string name="adb_misc_btn_stay_awake_disable">अक्षम करें</string>
+    <string name="adb_misc_stay_awake_enabled_success">स्क्रीन जगी रहेगी, चार्ज न होने पर भी।</string>
+    <string name="adb_misc_stay_awake_disabled_success">पिछला स्क्रीन टाइमआउट वापस आ गया।</string>
     <string name="adb_misc_dialog_demo_mode_title">डेमो मोड (साफ़ स्टेटस बार)</string>
     <string name="adb_misc_dialog_demo_mode_msg">स्टेटस बार आइकन को 100% बैटरी, 12:00 घड़ी और पूर्ण सिग्नल पर सेट करें, या सामान्य स्टेटस बार पुनर्स्थापित करें।</string>
     <string name="adb_misc_btn_demo_mode_enter">डेमो मोड दर्ज करें</string>

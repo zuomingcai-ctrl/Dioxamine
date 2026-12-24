@@ -459,6 +459,7 @@
     <string name="pkg_manager_action_disable">App deaktivieren</string>
     <string name="pkg_manager_action_pull">App herunterladen (APK extrahieren)</string>
     <string name="pkg_manager_action_uninstall">App deinstallieren</string>
+    <string name="pkg_manager_action_launch">App starten</string>
     <string name="pkg_manager_action_force_stop">Beenden erzwingen</string>
     <string name="pkg_manager_action_permissions">Berechtigungen erteilen</string>
     <string name="pkg_manager_action_info">App-Info</string>
@@ -471,6 +472,8 @@
     <string name="pkg_manager_btn_grant">Erteilen</string>
     <string name="pkg_manager_perm_granted">%1$s erteilt</string>
     <string name="pkg_manager_perm_failed">Fehlgeschlagen: %1$s</string>
+    <string name="pkg_manager_launch_success">%1$s wurde gestartet</string>
+    <string name="pkg_manager_launch_failed">%1$s konnte nicht gestartet werden</string>
     <string name="pkg_manager_force_stop_success">%1$s wurde zwangsweise beendet</string>
     <string name="pkg_manager_install_apks">APKs installieren</string>
     <string name="pkg_manager_installing">Paket wird auf dem Gerät installiert…</string>
@@ -513,7 +516,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">Neustartoptionen</string>
-    <string name="adb_reboot_tile_desc">In System, Bootloader, Recovery oder Fastboot neu starten oder Gerät ausschalten</string>
+    <string name="adb_reboot_tile_desc">Neu starten, Standby, aufwecken, Bildschirm aus- oder einschalten oder ausschalten</string>
     <string name="adb_reboot_system_title">System neu starten</string>
     <string name="adb_reboot_system_desc">Normaler Neustart in Android</string>
     <string name="adb_reboot_bootloader_title">In Bootloader neu starten</string>
@@ -522,6 +525,14 @@
     <string name="adb_reboot_recovery_desc">In den Recovery-Modus neu starten</string>
     <string name="adb_reboot_fastboot_title">In Fastboot neu starten</string>
     <string name="adb_reboot_fastboot_desc">In fastbootd (Userspace-Fastboot) neu starten</string>
+    <string name="adb_reboot_standby_title">Standby</string>
+    <string name="adb_reboot_standby_desc">Kurzer Druck: Gerät in den Ruhezustand versetzen, damit es schnell aufwacht</string>
+    <string name="adb_reboot_wakeup_title">Einschalten</string>
+    <string name="adb_reboot_wakeup_desc">Gerät aus dem Standby aufwecken, wie ein kurzer Druck auf die Ein/Aus-Taste</string>
+    <string name="adb_reboot_screen_off_title">Bildschirm ausschalten</string>
+    <string name="adb_reboot_screen_off_desc">Nur das Display ausschalten. Apps und das System laufen weiter</string>
+    <string name="adb_reboot_screen_on_title">Bildschirm einschalten</string>
+    <string name="adb_reboot_screen_on_desc">Display wieder einschalten, nachdem es ausgeschaltet wurde</string>
     <string name="adb_reboot_shutdown_title">Ausschalten</string>
     <string name="adb_reboot_shutdown_desc">Gerät ausschalten</string>
     <string name="adb_reboot_executing">%1$s wird ausgeführt…</string>
@@ -578,7 +589,13 @@
     <string name="adb_misc_size_current">Aktuell: %1$s</string>
     <string name="adb_misc_size_placeholder">z. B. 1080x2400</string>
     <string name="adb_misc_stay_awake_title">Bildschirm eingeschaltet lassen (Stay Awake)</string>
-    <string name="adb_misc_stay_awake_desc">Verhindert, dass sich der Bildschirm des Zielgeräts bei bestehender USB-Verbindung ausschaltet</string>
+    <string name="adb_misc_stay_awake_desc">Bildschirm des Zielgeräts auch ohne Laden wach halten</string>
+    <string name="adb_misc_screen_off_title">Bildschirm ausschalten</string>
+    <string name="adb_misc_screen_off_desc">Nur das Display ausschalten. Das Gerät bleibt wach und Apps laufen weiter</string>
+    <string name="adb_misc_screen_off_success">Display ausgeschaltet. Das Gerät läuft weiter.</string>
+    <string name="adb_misc_screen_on_title">Bildschirm einschalten</string>
+    <string name="adb_misc_screen_on_desc">Display wieder einschalten, nachdem es ausgeschaltet wurde</string>
+    <string name="adb_misc_screen_on_success">Display eingeschaltet.</string>
 
     <string name="adb_misc_expand_notifs_title">Benachrichtigungen ausklappen</string>
     <string name="adb_misc_expand_notifs_desc">Öffnet die Benachrichtigungsleiste</string>
@@ -623,9 +640,11 @@
     <string name="adb_misc_resolution_height">Höhe</string>
     <string name="adb_misc_resolution_invalid">Bitte gültige Abmessungen zwischen 240 und 10000 eingeben</string>
     <string name="adb_misc_dialog_stay_awake_title">Bildschirm eingeschaltet lassen</string>
-    <string name="adb_misc_dialog_stay_awake_msg">Wähle aus, ob der Gerätebildschirm bei bestehender USB-Verbindung dauerhaft eingeschaltet bleiben soll.</string>
+    <string name="adb_misc_dialog_stay_awake_msg">Bildschirm auch ohne Laden eingeschaltet lassen. Deaktivieren stellt das vorherige Timeout wieder her.</string>
     <string name="adb_misc_btn_stay_awake_enable">Aktivieren (Stay Awake)</string>
     <string name="adb_misc_btn_stay_awake_disable">Deaktivieren</string>
+    <string name="adb_misc_stay_awake_enabled_success">Der Bildschirm bleibt wach, auch wenn das Gerät nicht lädt.</string>
+    <string name="adb_misc_stay_awake_disabled_success">Vorheriges Bildschirm-Timeout wiederhergestellt.</string>
     <string name="adb_misc_dialog_demo_mode_title">Demo-Modus (saubere Statusleiste)</string>
     <string name="adb_misc_dialog_demo_mode_msg">Statusleistensymbole auf 100 % Akku, 12:00 Uhr und vollen Empfang setzen oder die normale Statusleiste wiederherstellen.</string>
     <string name="adb_misc_btn_demo_mode_enter">Demo-Modus starten</string>

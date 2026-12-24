@@ -55,10 +55,10 @@ It focuses on:
 ### ADB management and diagnostics
 
 - [Process manager](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/process-manager.html) — live CPU & RAM telemetry, process inspector, search filter, Force Stop, and PID termination
-- [Miscellaneous tools](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/miscellaneous.html) — DPI & resolution changer, screen orientation, stay awake, demo mode, touch visualization, window animation scale, battery emulation, deep link launcher
+- [Miscellaneous tools](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/miscellaneous.html) — DPI & resolution changer, screen orientation, stay awake, turn screen off or on, demo mode, touch visualization, window animation scale, battery emulation, deep link launcher
 - [File manager](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/file-manager.html) — browse target filesystem, upload, download, and manage storage
-- [Package manager](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/package-manager.html) — install split APKs, debloat/disable system apps, extract and pull APKs
-- [Reboot menu](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/reboot-menu.html) — one-tap reboot to System, Recovery, Bootloader, FastbootD, EDL, or Power Off
+- [Package manager](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/package-manager.html) — launch apps, install split APKs, debloat/disable system apps, extract and pull APKs
+- [Reboot menu](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/reboot-menu.html) — one-tap reboot to System, Recovery, Bootloader, FastbootD, EDL, standby, wake, turn screen off or on, or Power Off
 - [Sideload & rescue](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/sideload-rescue.html) — flash OTA packages (`.zip`) via `adb sideload` or restore bricked devices
 - [Screenshot capture](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/screenshots.html) — high-res screenshots pulled directly from the target frame buffer
 - [Interactive ADB shell](https://rhythmcache.github.io/Dioxamine/book/user-guide/adb-tools/terminal-shell.html)

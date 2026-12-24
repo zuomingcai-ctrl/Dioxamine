@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable;
 import android.net.LocalServerSocket;
 import android.net.LocalSocket;
 import android.os.Build;
+import android.os.IBinder;
 import android.os.Looper;
 import android.system.Os;
 import android.system.OsConstants;
@@ -37,6 +38,9 @@ import java.util.concurrent.atomic.AtomicLong;
  *   --daemon    Socket daemon mode binds localabstract:diox_agent and serves
  *               process-manager commands (list_processes, get_icon, force_stop, kill_pid)
  *               to a persistent Kotlin client, with a 60s idle auto-shutdown.
+ *   --display-power on|off
+ *               Turns the physical display panel on or off while leaving the
+ *               device fully awake. This is not standby.
  *
  * Runs unprivileged, as shell UID, via `app_process`. No root assumed anywhere in
  * this file see per command notes on what that does and doesn't permit.
@@ -117,15 +121,171 @@ public class DioxAgent {
         }
 
         boolean daemonMode = args.length > 0 && args[0].equals("--daemon");
+        boolean displayPowerMode = args.length > 0 && args[0].equals("--display-power");
 
         if (daemonMode) {
             selfDestruct(); // still drop the launcher jar even in daemon mode
             new DaemonServer().run();
+        } else if (displayPowerMode) {
+            selfDestruct();
+            boolean on = args.length > 1 && args[1].equals("on");
+            boolean ok = setDisplayPower(on);
+            System.out.println(ok ? "OK" : "ERROR");
+            if (!ok) {
+                System.exit(1);
+            }
         } else {
             // legacy CLI path, unchanged behavior
             selfDestruct();
             boolean includeIcons = args.length > 0 && args[0].equals("--icons");
             runLegacyDump(includeIcons);
+        }
+    }
+
+    static final int POWER_MODE_OFF = 0;
+    static final int POWER_MODE_NORMAL = 2;
+
+    static boolean setDisplayPower(boolean on) {
+        int mode = on ? POWER_MODE_NORMAL : POWER_MODE_OFF;
+        boolean applied = false;
+
+        if (Build.VERSION.SDK_INT >= 29) {
+            boolean useDisplayControl = Build.VERSION.SDK_INT >= 34 && !hasSurfaceControlMethod("getPhysicalDisplayIds");
+            long[] ids = useDisplayControl ? displayControlGetPhysicalDisplayIds() : surfaceControlGetPhysicalDisplayIds();
+            if (ids != null && ids.length > 0) {
+                applied = true;
+                for (long id : ids) {
+                    IBinder token = useDisplayControl
+                        ? displayControlGetPhysicalDisplayToken(id)
+                        : surfaceControlGetPhysicalDisplayToken(id);
+                    applied &= token != null && setDisplayPowerMode(token, mode);
+                }
+            }
+        }
+
+        if (!applied) {
+            IBinder builtIn = getBuiltInDisplay();
+            applied = builtIn != null && setDisplayPowerMode(builtIn, mode);
+        }
+        return applied;
+    }
+
+    static boolean hasSurfaceControlMethod(String name, Class<?>... params) {
+        try {
+            Class.forName("android.view.SurfaceControl").getMethod(name, params);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static long[] surfaceControlGetPhysicalDisplayIds() {
+        try {
+            Method method = Class.forName("android.view.SurfaceControl").getMethod("getPhysicalDisplayIds");
+            return (long[]) method.invoke(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static IBinder surfaceControlGetPhysicalDisplayToken(long physicalDisplayId) {
+        try {
+            Method method = Class.forName("android.view.SurfaceControl").getMethod("getPhysicalDisplayToken", long.class);
+            return (IBinder) method.invoke(null, physicalDisplayId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static IBinder getBuiltInDisplay() {
+        try {
+            Class<?> clazz = Class.forName("android.view.SurfaceControl");
+            if (Build.VERSION.SDK_INT < 29) {
+                Method method = clazz.getMethod("getBuiltInDisplay", int.class);
+                return (IBinder) method.invoke(null, 0);
+            }
+            try {
+                Method method = clazz.getMethod("getInternalDisplayToken");
+                return (IBinder) method.invoke(null);
+            } catch (NoSuchMethodException ignored) {
+                Method method = clazz.getMethod("getBuiltInDisplay", int.class);
+                return (IBinder) method.invoke(null, 0);
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static boolean setDisplayPowerMode(IBinder displayToken, int mode) {
+        try {
+            Method method = Class.forName("android.view.SurfaceControl")
+                .getMethod("setDisplayPowerMode", IBinder.class, int.class);
+            method.invoke(null, displayToken, mode);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static Class<?> displayControlClass;
+
+    static Class<?> getDisplayControlClass() {
+        if (displayControlClass != null) {
+            return displayControlClass;
+        }
+        try {
+            Class<?> factory = Class.forName("com.android.internal.os.ClassLoaderFactory");
+            Method createClassLoader = factory.getDeclaredMethod(
+                "createClassLoader",
+                String.class,
+                String.class,
+                String.class,
+                ClassLoader.class,
+                int.class,
+                boolean.class,
+                String.class
+            );
+            String classpath = Os.getenv("SYSTEMSERVERCLASSPATH");
+            ClassLoader loader = (ClassLoader) createClassLoader.invoke(
+                null,
+                classpath,
+                null,
+                null,
+                ClassLoader.getSystemClassLoader(),
+                0,
+                true,
+                null
+            );
+            Class<?> clazz = loader.loadClass("com.android.server.display.DisplayControl");
+            Method loadLibrary = Runtime.class.getDeclaredMethod("loadLibrary0", Class.class, String.class);
+            loadLibrary.setAccessible(true);
+            loadLibrary.invoke(Runtime.getRuntime(), clazz, "android_servers");
+            displayControlClass = clazz;
+            return clazz;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    static long[] displayControlGetPhysicalDisplayIds() {
+        try {
+            Class<?> clazz = getDisplayControlClass();
+            if (clazz == null) return null;
+            Method method = clazz.getMethod("getPhysicalDisplayIds");
+            return (long[]) method.invoke(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static IBinder displayControlGetPhysicalDisplayToken(long physicalDisplayId) {
+        try {
+            Class<?> clazz = getDisplayControlClass();
+            if (clazz == null) return null;
+            Method method = clazz.getMethod("getPhysicalDisplayToken", long.class);
+            return (IBinder) method.invoke(null, physicalDisplayId);
+        } catch (Exception e) {
+            return null;
         }
     }
 

@@ -16,21 +16,29 @@ class StayAwakeTest {
 
     @Test
     fun snapshotAndRestore_preservePreviousSetting() {
-        val snapshot = StayAwakeCommands.snapshotFromRead("3")
+        val snapshot = StayAwakeCommands.snapshotFromRead("30000\n3")
+        assertEquals("30000", snapshot.screenOffTimeout)
         assertEquals("3", snapshot.stayOnWhilePluggedIn)
         assertEquals(
-            "svc power stayon false; settings put global stay_on_while_plugged_in 3",
+            "settings put system screen_off_timeout 30000; svc power stayon true; settings put global stay_on_while_plugged_in 3",
             StayAwakeCommands.restoreCommand(snapshot)
         )
     }
 
     @Test
     fun restoreCommand_defaultsMissingValueToZero() {
-        val snapshot = StayAwakeSnapshot("null")
+        val snapshot = StayAwakeSnapshot("null", "null")
         assertEquals(
-            "svc power stayon false; settings put global stay_on_while_plugged_in 0",
+            "settings put system screen_off_timeout 60000; svc power stayon false; settings put global stay_on_while_plugged_in 0",
             StayAwakeCommands.restoreCommand(snapshot)
         )
+    }
+
+    @Test
+    fun snapshotKeepsAnAlreadyForcedTimeout() {
+        val snapshot = StayAwakeCommands.snapshotFromRead("2147483647\n7")
+        assertEquals(StayAwakeCommands.MAX_TIMEOUT_MS, snapshot.screenOffTimeout)
+        assertEquals("7", snapshot.stayOnWhilePluggedIn)
     }
 
     @Test

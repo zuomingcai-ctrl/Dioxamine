@@ -499,6 +499,7 @@
     <string name="pkg_manager_action_disable">停用应用</string>
     <string name="pkg_manager_action_pull">提取应用（导出 APK）</string>
     <string name="pkg_manager_action_uninstall">卸载应用</string>
+    <string name="pkg_manager_action_launch">启动应用</string>
     <string name="pkg_manager_action_force_stop">强制停止</string>
     <string name="pkg_manager_action_permissions">授予权限</string>
     <string name="pkg_manager_action_info">应用信息</string>
@@ -511,6 +512,8 @@
     <string name="pkg_manager_btn_grant">授予</string>
     <string name="pkg_manager_perm_granted">已授予 %1$s</string>
     <string name="pkg_manager_perm_failed">失败：%1$s</string>
+    <string name="pkg_manager_launch_success">已启动 %1$s</string>
+    <string name="pkg_manager_launch_failed">无法启动 %1$s</string>
     <string name="pkg_manager_force_stop_success">已强制停止 %1$s</string>
     <string name="pkg_manager_install_apks">安装 APK</string>
     <string name="pkg_manager_installing">正在设备上安装应用…</string>
@@ -553,7 +556,7 @@
 
     <!-- ADB 重启选项 -->
     <string name="adb_reboot_tile_title">重启选项</string>
-    <string name="adb_reboot_tile_desc">重启至系统、引导加载程序、恢复模式、Fastboot，或关机</string>
+    <string name="adb_reboot_tile_desc">重启、待机、开机、关闭或打开屏幕，或关机</string>
     <string name="adb_reboot_system_title">重启系统</string>
     <string name="adb_reboot_system_desc">正常重启进入 Android 系统</string>
     <string name="adb_reboot_bootloader_title">重启至引导加载程序</string>
@@ -562,6 +565,14 @@
     <string name="adb_reboot_recovery_desc">重启进入恢复模式</string>
     <string name="adb_reboot_fastboot_title">重启至 Fastboot</string>
     <string name="adb_reboot_fastboot_desc">重启进入 fastbootd（用户空间 Fastboot）</string>
+    <string name="adb_reboot_standby_title">待机</string>
+    <string name="adb_reboot_standby_desc">短按待机：设备进入休眠，可快速唤醒</string>
+    <string name="adb_reboot_wakeup_title">开机</string>
+    <string name="adb_reboot_wakeup_desc">从待机唤醒设备，相当于短按电源键开机</string>
+    <string name="adb_reboot_screen_off_title">关闭屏幕</string>
+    <string name="adb_reboot_screen_off_desc">只关闭屏幕面板，系统和程序继续运行</string>
+    <string name="adb_reboot_screen_on_title">打开屏幕</string>
+    <string name="adb_reboot_screen_on_desc">在关闭屏幕后重新点亮面板</string>
     <string name="adb_reboot_shutdown_title">关机</string>
     <string name="adb_reboot_shutdown_desc">关闭设备电源</string>
     <string name="adb_reboot_executing">正在执行%1$s…</string>
@@ -618,7 +629,13 @@
     <string name="adb_misc_size_current">当前值：%1$s</string>
     <string name="adb_misc_size_placeholder">例如 1080x2400</string>
     <string name="adb_misc_stay_awake_title">保持屏幕常亮</string>
-    <string name="adb_misc_stay_awake_desc">USB 连接期间防止目标设备屏幕休眠</string>
+    <string name="adb_misc_stay_awake_desc">即使没有充电，也让目标设备屏幕保持常亮</string>
+    <string name="adb_misc_screen_off_title">关闭屏幕</string>
+    <string name="adb_misc_screen_off_desc">只关闭屏幕面板，设备保持唤醒，程序继续运行</string>
+    <string name="adb_misc_screen_off_success">屏幕已关闭，设备仍在运行。</string>
+    <string name="adb_misc_screen_on_title">打开屏幕</string>
+    <string name="adb_misc_screen_on_desc">在关闭屏幕后重新点亮面板</string>
+    <string name="adb_misc_screen_on_success">屏幕已打开。</string>
 
     <string name="adb_misc_expand_notifs_title">展开通知栏</string>
     <string name="adb_misc_expand_notifs_desc">下拉通知面板</string>
@@ -663,9 +680,11 @@
     <string name="adb_misc_resolution_height">高度</string>
     <string name="adb_misc_resolution_invalid">请输入 240 到 10000 之间的有效尺寸</string>
     <string name="adb_misc_dialog_stay_awake_title">保持屏幕常亮</string>
-    <string name="adb_misc_dialog_stay_awake_msg">选择是否强制设备屏幕在 USB 连接期间保持亮起。</string>
+    <string name="adb_misc_dialog_stay_awake_msg">即使没有充电，也让屏幕保持常亮。停用后会恢复原来的熄屏时间。</string>
     <string name="adb_misc_btn_stay_awake_enable">启用（保持常亮）</string>
     <string name="adb_misc_btn_stay_awake_disable">停用</string>
+    <string name="adb_misc_stay_awake_enabled_success">屏幕将保持常亮，没有充电时也会生效。</string>
+    <string name="adb_misc_stay_awake_disabled_success">已恢复原来的熄屏时间。</string>
     <string name="adb_misc_dialog_demo_mode_title">演示模式（整洁状态栏）</string>
     <string name="adb_misc_dialog_demo_mode_msg">将状态栏图标设为 100% 电量、12:00 时间和满格信号，或恢复正常状态栏。</string>
     <string name="adb_misc_btn_demo_mode_enter">进入演示模式</string>

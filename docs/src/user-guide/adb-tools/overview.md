@@ -12,11 +12,11 @@ The **Built-in Actions** sub-tab provides quick access to 10 essential tool tile
 
 - **Device Information**: Quick inspect for hardware model, Android version, battery percentage, serial number, processor details, screen resolution, and installed package counts.
 - **Process Manager**: Live CPU and RAM utilization monitor, process inspector, search filter, Force Stop, and PID termination powered by DioxAgent.
-- **Miscellaneous**: Quick tweaks for display density (DPI), resolution, screen orientation, stay awake, demo mode, touch/pointer visualization, window animations, battery emulation, and deep link launching.
+- **Miscellaneous**: Quick tweaks for display density (DPI), resolution, screen orientation, stay awake, turning the display panel off or on, demo mode, touch/pointer visualization, window animations, battery emulation, and deep link launching.
 - **Remote Control**: A directional D-pad remote with power, volume, media playback, TV input switching, and text injection controls tailored for phones and Android TVs.
 - **Touchpad & PC Keyboard**: Transform your phone into a full laptop trackpad and full-featured hardware keyboard with modifier keys, function keys, and live soft typing.
 - **File Manager**: Explore internal storage (`/sdcard`) and root directories, push multiple files from your phone, pull files back, rename, and manage folders.
-- **Package Manager**: Inspect installed user and system apps, install new APKs/split APKs (.apks, .xapk), pull installed apps with split reconstruction, disable bloatware, and force-stop apps.
+- **Package Manager**: Inspect installed user and system apps, launch apps, install new APKs/split APKs (.apks, .xapk), pull installed apps with split reconstruction, disable bloatware, and force-stop apps.
 - **Screenshot**: Take instant PNG screenshots of the target device screen and save them to local storage.
-- **Reboot Menu**: Quickly restart into Android System, Recovery, Bootloader, Fastbootd, or shut down.
+- **Reboot Menu**: Quickly restart into Android System, Recovery, Bootloader, Fastbootd, put the device in standby, wake it, turn the display panel off or on, or shut down.
 - **Sideload & Rescue**: Automatically triggered when a device is connected in Recovery Sideload mode or Rescue mode to flash OTA update zips or wipe userdata.

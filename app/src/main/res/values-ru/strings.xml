@@ -464,6 +464,7 @@
     <string name="pkg_manager_action_disable">Отключить</string>
     <string name="pkg_manager_action_pull">Извлечь APK (Pull)</string>
     <string name="pkg_manager_action_uninstall">Удалить</string>
+    <string name="pkg_manager_action_launch">Запустить приложение</string>
     <string name="pkg_manager_action_force_stop">Остановить принудительно</string>
     <string name="pkg_manager_action_permissions">Предоставить разрешения</string>
     <string name="pkg_manager_action_info">О приложении</string>
@@ -476,6 +477,8 @@
     <string name="pkg_manager_btn_grant">Предоставить</string>
     <string name="pkg_manager_perm_granted">Предоставлено: %1$s</string>
     <string name="pkg_manager_perm_failed">Ошибка: %1$s</string>
+    <string name="pkg_manager_launch_success">Приложение %1$s запущено</string>
+    <string name="pkg_manager_launch_failed">Не удалось запустить %1$s</string>
     <string name="pkg_manager_force_stop_success">Приложение %1$s принудительно остановлено</string>
     <string name="pkg_manager_install_apks">Установить APKs</string>
     <string name="pkg_manager_installing">Установка пакета на устройство…</string>
@@ -518,7 +521,7 @@
 
     <!-- ADB Reboot Options Strings -->
     <string name="adb_reboot_tile_title">Параметры перезагрузки</string>
-    <string name="adb_reboot_tile_desc">Перезагрузка в систему, загрузчик, recovery, fastboot или выключение</string>
+    <string name="adb_reboot_tile_desc">Перезагрузка, режим ожидания, пробуждение, выключение или включение экрана либо устройства</string>
     <string name="adb_reboot_system_title">Перезагрузить систему</string>
     <string name="adb_reboot_system_desc">Обычная перезагрузка в ОС Android</string>
     <string name="adb_reboot_bootloader_title">Перезагрузить в Bootloader</string>
@@ -527,6 +530,14 @@
     <string name="adb_reboot_recovery_desc">Перезагрузка в режим recovery</string>
     <string name="adb_reboot_fastboot_title">Перезагрузить в Fastboot</string>
     <string name="adb_reboot_fastboot_desc">Перезагрузка в режим fastbootd (пользовательский fastboot)</string>
+    <string name="adb_reboot_standby_title">Режим ожидания</string>
+    <string name="adb_reboot_standby_desc">Короткое нажатие: устройство переходит в сон и может быстро проснуться</string>
+    <string name="adb_reboot_wakeup_title">Включить</string>
+    <string name="adb_reboot_wakeup_desc">Разбудить устройство из режима ожидания, как короткое нажатие кнопки питания</string>
+    <string name="adb_reboot_screen_off_title">Выключить экран</string>
+    <string name="adb_reboot_screen_off_desc">Выключить только панель. Приложения и система продолжают работать</string>
+    <string name="adb_reboot_screen_on_title">Включить экран</string>
+    <string name="adb_reboot_screen_on_desc">Снова включить панель после того, как экран был выключен</string>
     <string name="adb_reboot_shutdown_title">Выключить</string>
     <string name="adb_reboot_shutdown_desc">Полное отключение питания устройства</string>
     <string name="adb_reboot_executing">Выполнение %1$s…</string>
@@ -583,7 +594,13 @@
     <string name="adb_misc_size_current">Текущее: %1$s</string>
     <string name="adb_misc_size_placeholder">например, 1080x2400</string>
     <string name="adb_misc_stay_awake_title">Не выключать экран (Stay Awake)</string>
-    <string name="adb_misc_stay_awake_desc">Запретить экрану уходить в сон при подключении по USB</string>
+    <string name="adb_misc_stay_awake_desc">Не давать экрану целевого устройства гаснуть даже без зарядки</string>
+    <string name="adb_misc_screen_off_title">Выключить экран</string>
+    <string name="adb_misc_screen_off_desc">Выключить только панель. Устройство остаётся активным, приложения продолжают работать</string>
+    <string name="adb_misc_screen_off_success">Экран выключен. Устройство продолжает работать.</string>
+    <string name="adb_misc_screen_on_title">Включить экран</string>
+    <string name="adb_misc_screen_on_desc">Снова включить панель после того, как экран был выключен</string>
+    <string name="adb_misc_screen_on_success">Экран включён.</string>
 
     <string name="adb_misc_expand_notifs_title">Развернуть уведомления</string>
     <string name="adb_misc_expand_notifs_desc">Опускает шторку уведомлений</string>
@@ -628,9 +645,11 @@
     <string name="adb_misc_resolution_height">Высота</string>
     <string name="adb_misc_resolution_invalid">Введите корректные размеры от 240 до 10000</string>
     <string name="adb_misc_dialog_stay_awake_title">Не выключать экран</string>
-    <string name="adb_misc_dialog_stay_awake_msg">Выберите, следует ли принудительно удерживать экран включенным при подключении по USB.</string>
+    <string name="adb_misc_dialog_stay_awake_msg">Держать экран включённым даже без зарядки. При отключении вернётся прежний тайм-аут.</string>
     <string name="adb_misc_btn_stay_awake_enable">Включить (Не спать)</string>
     <string name="adb_misc_btn_stay_awake_disable">Отключить</string>
+    <string name="adb_misc_stay_awake_enabled_success">Экран останется включённым, даже если устройство не заряжается.</string>
+    <string name="adb_misc_stay_awake_disabled_success">Прежний тайм-аут экрана восстановлен.</string>
     <string name="adb_misc_dialog_demo_mode_title">Демо-режим (Чистая строка состояния)</string>
     <string name="adb_misc_dialog_demo_mode_msg">Установить иконки строки состояния на 100% заряда, время 12:00 и полный сигнал, либо вернуть обычный вид.</string>
     <string name="adb_misc_btn_demo_mode_enter">Включить Демо-режим</string>
